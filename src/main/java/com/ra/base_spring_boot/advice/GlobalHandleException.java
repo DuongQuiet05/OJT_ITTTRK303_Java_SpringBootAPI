@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.advice;
 
 import com.ra.base_spring_boot.exception.*;
 import com.ra.base_spring_boot.dto.ResponseWrapper;
+import com.ra.base_spring_boot.security.exception.ExistDataException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
@@ -21,11 +22,21 @@ public class GlobalHandleException
      * @param ex MethodArgumentNotValidException
      * @apiNote handle valid exception for validation (400)
      */
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidException(MethodArgumentNotValidException ex)
+    // hien thi loi check trung lap
+    @ExceptionHandler({MethodArgumentNotValidException.class, ExistDataException.class})
+    public ResponseEntity<?> handleValidException(Exception ex)
     {
         Map<String, String> errors = new HashMap<>();
-        ex.getFieldErrors().forEach(err -> errors.put(err.getField(), err.getDefaultMessage()));
+        if (ex instanceof MethodArgumentNotValidException e){
+            e.getBindingResult().getFieldErrors().forEach(error -> {
+                errors.put(error.getField(), error.getDefaultMessage());
+            });
+        }
+
+        if (ex instanceof ExistDataException e){
+            errors.putAll(e.getErrors());
+        }
+
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
                 ResponseWrapper.builder()
                         .data(errors)
