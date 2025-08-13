@@ -59,7 +59,7 @@ public class BusCompanyController {
                 .orElse(ApiResponse.fail("Không tìm thấy nhà xe", List.of("ID không tồn tại")));
     }
 
-    @Operation(summary = "Xóa nhà xe")
+    @Operation(summary = "Xóa nhà xe.")
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ApiResponse<Void> delete(@PathVariable Integer id) {
