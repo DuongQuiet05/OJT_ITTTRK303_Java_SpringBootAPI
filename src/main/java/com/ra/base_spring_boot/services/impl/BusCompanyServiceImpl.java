@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.req.BusCompanyReq;
 import com.ra.base_spring_boot.dto.resp.BusCompanyResp;
+import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 import com.ra.base_spring_boot.model.constants.BusCompanyStatus;
 import com.ra.base_spring_boot.model.entity.BusCompany;
 import com.ra.base_spring_boot.repository.BusCompanyRepository;
@@ -31,14 +32,29 @@ public class BusCompanyServiceImpl implements BusCompanyService {
     }
 
     @Override
-    public Page<BusCompanyResp> getAll(String search, Pageable pageable) {
+    public PaginationResponse<BusCompanyResp> getAll(String search, Pageable pageable) {
+        Page<BusCompanyResp> pageResult;
+
         if (search != null && !search.trim().isEmpty()) {
-            return repository.findByStatusAndCompanyNameContainingIgnoreCase(
+            pageResult = repository.findByStatusAndCompanyNameContainingIgnoreCase(
                     BusCompanyStatus.ENABLE, search, pageable
             ).map(this::mapToResp);
+        } else {
+            pageResult = repository.findByStatus(BusCompanyStatus.ENABLE, pageable)
+                    .map(this::mapToResp);
         }
-        return repository.findByStatus(BusCompanyStatus.ENABLE, pageable)
-                .map(this::mapToResp);
+
+        PaginationResponse<BusCompanyResp> response = new PaginationResponse<>();
+        response.setItems(pageResult.getContent());
+
+        PaginationResponse.Pagination pagination = new PaginationResponse.Pagination();
+        pagination.setCurrentPage(pageResult.getNumber());
+        pagination.setPageSize(pageResult.getSize());
+        pagination.setTotalPages(pageResult.getTotalPages());
+        pagination.setTotalItems(pageResult.getTotalElements());
+
+        response.setPagination(pagination);
+        return response;
     }
 
     @Override

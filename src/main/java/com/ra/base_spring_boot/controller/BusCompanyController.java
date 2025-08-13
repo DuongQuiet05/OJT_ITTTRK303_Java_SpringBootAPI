@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.req.BusCompanyReq;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
 import com.ra.base_spring_boot.dto.resp.BusCompanyResp;
+import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 import com.ra.base_spring_boot.services.BusCompanyService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -24,12 +25,12 @@ public class BusCompanyController {
     @Operation(summary = "Lấy danh sách nhà xe (phân trang & tìm kiếm)")
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','USER','MODERATOR')")
-    public ApiResponse<Page<BusCompanyResp>> getAll(
+    public ApiResponse<PaginationResponse<BusCompanyResp>> getAll(
             @RequestParam(required = false) String search,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ) {
-        Page<BusCompanyResp> result = service.getAll(search, PageRequest.of(page, size));
+        PaginationResponse<BusCompanyResp> result = service.getAll(search, PageRequest.of(page, size));
         return ApiResponse.success(result, "Lấy danh sách nhà xe thành công");
     }
 

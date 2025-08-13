@@ -2,14 +2,14 @@ package com.ra.base_spring_boot.services;
 
 import com.ra.base_spring_boot.dto.req.BusCompanyReq;
 import com.ra.base_spring_boot.dto.resp.BusCompanyResp;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 
 import java.util.Optional;
+import org.springframework.data.domain.Pageable;
 
 public interface BusCompanyService {
 
-    Page<BusCompanyResp> getAll(String search, Pageable pageable);
+    PaginationResponse<BusCompanyResp> getAll(String search, Pageable pageable);
 
     Optional<BusCompanyResp> getById(Integer id);
 
