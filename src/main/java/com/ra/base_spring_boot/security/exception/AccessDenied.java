@@ -32,3 +32,4 @@ public class AccessDenied implements AccessDeniedHandler
         objectMapper.writeValue(response.getOutputStream(), errors);
     }
 }
+

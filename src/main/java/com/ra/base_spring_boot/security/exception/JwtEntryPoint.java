@@ -32,3 +32,4 @@ public class JwtEntryPoint implements AuthenticationEntryPoint
         objectMapper.writeValue(response.getOutputStream(), errors);
     }
 }
+

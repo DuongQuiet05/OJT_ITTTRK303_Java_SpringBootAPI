@@ -1,10 +1,9 @@
 package com.ra.base_spring_boot.model.entity;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.constants.BusCompanyStatus;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -13,12 +12,12 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(
-        name = "bus_company"
-)
+@Table(name = "bus_company")
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class BusCompany extends BaseObject {
 
     @Column(name = "company_name", nullable = false, length = 200, unique = true)
@@ -32,6 +31,9 @@ public class BusCompany extends BaseObject {
     @Column(name = "descriptions")
     private String descriptions;
 
+    @Column(name = "status")
+    private BusCompanyStatus status = BusCompanyStatus.ENABLE;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -42,4 +44,6 @@ public class BusCompany extends BaseObject {
 
     @OneToMany(mappedBy = "company")
     private Set<Bus> buses = new HashSet<>();
+
+
 }
