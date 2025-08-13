@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BusCompanyResp {
+public class BusCompanyResponse {
     private Integer id;
     private String companyName;
     private String image;

@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class BusCompanyReq {
+public class BusCompanyRequest {
 
     @NotBlank(message = "Tên nhà xe không được để trống")
     private String companyName;

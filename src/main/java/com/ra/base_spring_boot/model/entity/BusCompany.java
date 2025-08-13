@@ -12,7 +12,9 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "bus_company")
+@Table(
+        name = "bus_company"
+)
 @Getter
 @Setter
 @NoArgsConstructor
@@ -44,6 +46,4 @@ public class BusCompany extends BaseObject {
 
     @OneToMany(mappedBy = "company")
     private Set<Bus> buses = new HashSet<>();
-
-
 }

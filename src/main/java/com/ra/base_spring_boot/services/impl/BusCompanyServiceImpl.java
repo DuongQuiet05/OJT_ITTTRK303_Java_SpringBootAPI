@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.services.impl;
 
-import com.ra.base_spring_boot.dto.req.BusCompanyReq;
-import com.ra.base_spring_boot.dto.resp.BusCompanyResp;
+import com.ra.base_spring_boot.dto.req.BusCompanyRequest;
+import com.ra.base_spring_boot.dto.resp.BusCompanyResponse;
 import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 import com.ra.base_spring_boot.model.constants.BusCompanyStatus;
 import com.ra.base_spring_boot.model.entity.BusCompany;
@@ -21,8 +21,8 @@ public class BusCompanyServiceImpl implements BusCompanyService {
 
     private final BusCompanyRepository repository;
 
-    private BusCompanyResp mapToResp(BusCompany entity) {
-        return BusCompanyResp.builder()
+    private BusCompanyResponse mapToResp(BusCompany entity) {
+        return BusCompanyResponse.builder()
                 .id(entity.getId())
                 .companyName(entity.getCompanyName())
                 .image(entity.getImage())
@@ -32,8 +32,8 @@ public class BusCompanyServiceImpl implements BusCompanyService {
     }
 
     @Override
-    public PaginationResponse<BusCompanyResp> getAll(String search, Pageable pageable) {
-        Page<BusCompanyResp> pageResult;
+    public PaginationResponse<BusCompanyResponse> getAll(String search, Pageable pageable) {
+        Page<BusCompanyResponse> pageResult;
 
         if (search != null && !search.trim().isEmpty()) {
             pageResult = repository.findByStatusAndCompanyNameContainingIgnoreCase(
@@ -44,7 +44,7 @@ public class BusCompanyServiceImpl implements BusCompanyService {
                     .map(this::mapToResp);
         }
 
-        PaginationResponse<BusCompanyResp> response = new PaginationResponse<>();
+        PaginationResponse<BusCompanyResponse> response = new PaginationResponse<>();
         response.setItems(pageResult.getContent());
 
         PaginationResponse.Pagination pagination = new PaginationResponse.Pagination();
@@ -58,12 +58,12 @@ public class BusCompanyServiceImpl implements BusCompanyService {
     }
 
     @Override
-    public Optional<BusCompanyResp> getById(Integer id) {
+    public Optional<BusCompanyResponse> getById(Integer id) {
         return repository.findById(id).map(this::mapToResp);
     }
 
     @Override
-    public BusCompanyResp create(BusCompanyReq req) {
+    public BusCompanyResponse create(BusCompanyRequest req) {
         BusCompany busCompany = BusCompany.builder()
                 .companyName(req.getCompanyName())
                 .image(req.getImage())
@@ -76,7 +76,7 @@ public class BusCompanyServiceImpl implements BusCompanyService {
     }
 
     @Override
-    public Optional<BusCompanyResp> update(Integer id, BusCompanyReq req) {
+    public Optional<BusCompanyResponse> update(Integer id, BusCompanyRequest req) {
         return repository.findById(id).map(existing -> {
             existing.setCompanyName(req.getCompanyName());
             existing.setImage(req.getImage());

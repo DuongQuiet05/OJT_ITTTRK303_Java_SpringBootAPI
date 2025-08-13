@@ -1,72 +1,69 @@
 package com.ra.base_spring_boot.security;
 
-import com.ra.base_spring_boot.security.exception.AccessDenied;
-import com.ra.base_spring_boot.security.exception.JwtEntryPoint;
-import com.ra.base_spring_boot.security.jwt.JwtTokenFilter;
-import com.ra.base_spring_boot.security.principle.MyUserDetailsService;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.ra.base_spring_boot.dto.resp.ApiResponse;
+import com.ra.base_spring_boot.security.jwt.JwtAuthFilter;
+import com.ra.base_spring_boot.security.jwt.JwtTokenProvider;
+import com.ra.base_spring_boot.security.principle.CustomAccountDetailsService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.AuthenticationProvider;
-import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
-import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Configuration
-@EnableWebSecurity
-//@EnableMethodSecurity
 @RequiredArgsConstructor
 public class SecurityConfig {
 
-    private final MyUserDetailsService userDetailsService;
-    private final JwtEntryPoint jwtEntryPoint;
-    private final AccessDenied accessDenied;
-    private final JwtTokenFilter jwtTokenFilter;
-
-    @Value("${security.enabled:true}")
-    private boolean securityEnabled;
-
-    private static final String[] SWAGGER_WHITELIST = {
-            "/v3/api-docs/**",
-            "/swagger-ui/**",
-            "/swagger-ui.html"
-    };
-
-    private static final String[] PUBLIC_ENDPOINTS = {
-            "/auth/**"
-    };
+    private final JwtTokenProvider jwtTokenProvider;
+    private final CustomAccountDetailsService userDetailsService;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        return http
-                .cors(cors -> cors.configurationSource(request -> {
-                    CorsConfiguration config = new CorsConfiguration();
-                    config.setAllowedOrigins(List.of("*"));
-                    config.setAllowedMethods(List.of("*"));
-                    config.setAllowCredentials(true);
-                    config.setAllowedHeaders(List.of("*"));
-                    return config;
-                }))
+    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+        JwtAuthFilter jwtFilter = new JwtAuthFilter(jwtTokenProvider, userDetailsService);
+
+        http
                 .csrf(AbstractHttpConfigurer::disable)
-                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        .anyRequest().permitAll()
+                        .requestMatchers(
+                                "/api/auth/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**",
+                                "/api/v1/**"
+                        ).permitAll()
+                        .anyRequest().authenticated()
                 )
-                .build();
+                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
+                    response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                    response.setContentType("application/json");
+                    response.setCharacterEncoding("UTF-8");
+
+                    ApiResponse<Object> res = new ApiResponse<>();
+                    res.setSuccess(false);
+                    res.setMessage("Bạn chưa đăng nhập hoặc token không hợp lệ");
+                    res.setErrors(List.of(Map.of("message", "Bạn cần đăng nhập để thực hiện chức năng này!")));
+                    res.setTimestamp(LocalDateTime.now());
+
+                    new ObjectMapper().writeValue(response.getWriter(), res);
+                }))
+                .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
+
+        return http.build();
     }
 
 
@@ -74,17 +71,5 @@ public class SecurityConfig {
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
-
-    @Bean
-    public AuthenticationProvider authenticationProvider() {
-        DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
-        provider.setPasswordEncoder(passwordEncoder());
-        provider.setUserDetailsService(userDetailsService);
-        return provider;
-    }
-
-    @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration auth) throws Exception {
-        return auth.getAuthenticationManager();
-    }
 }
+
