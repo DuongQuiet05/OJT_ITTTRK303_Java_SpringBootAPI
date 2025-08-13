@@ -5,9 +5,8 @@ spring:
     url: jdbc:mysql://localhost:3306/base_core
     username: root
     password: 171205Duong@
-  jooq:
-    sql-dialect: org.hibernate.dialect.MySQL8Dialect
   jpa:
+    database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
@@ -17,12 +16,24 @@ spring:
       hibernate:
         format_sql: true
         show_sql: true
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: lekhanhduongpt@gmail.com
+    password: okkc xwhr jjqf gftx
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
 
 jwt:
   secret:
-    key: Ascmkkqdnmsdfrtgsyuhidj21ue120938219321ndsad
+    key: f83f71d9cd50aae4cde28e786886b821a4d044903f259067540a4649e4e4087a
   expired:
-    access: 864000
+    access: 7200000
+
 
 
 

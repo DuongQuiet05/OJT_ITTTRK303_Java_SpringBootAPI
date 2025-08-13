@@ -17,7 +17,7 @@ public class CustomAccountDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        Account account = accountRepo.findByEmail(email)
+        Account account = accountRepo.findByEmailWithRoles(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Tài khoản không tồn tại: " + email));
         return new AccountPrincipal(account);
     }

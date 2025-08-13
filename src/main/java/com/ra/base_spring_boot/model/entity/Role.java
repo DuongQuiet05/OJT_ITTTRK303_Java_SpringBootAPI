@@ -28,6 +28,7 @@ public class Role {
     @Column(name = "role_name", nullable = false)
     private RoleName roleName;
 
-    @OneToMany(mappedBy = "role")
+    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<AccountRole> accountRoles = new HashSet<>();
+
 }

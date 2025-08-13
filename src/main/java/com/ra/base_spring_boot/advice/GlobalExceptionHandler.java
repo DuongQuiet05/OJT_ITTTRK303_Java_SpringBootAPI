@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.advice;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbiden;
+import com.ra.base_spring_boot.exception.TokenRevokedException;
 import jakarta.validation.ConstraintViolationException;
 import org.apache.coyote.BadRequestException;
 import org.springframework.http.HttpStatus;
@@ -113,6 +114,18 @@ public class GlobalExceptionHandler {
         res.setData(null);
 
         return ResponseEntity.badRequest().body(res);
+    }
+
+    @ExceptionHandler(TokenRevokedException.class)
+    public ResponseEntity<ApiResponse<Object>> handleTokenRevoked(TokenRevokedException ex) {
+        ApiResponse<Object> response = new ApiResponse<>();
+        response.setSuccess(false);
+        response.setMessage("Token không hợp lệ hoặc đã bị thu hồi");
+        response.setData(null);
+        response.setErrors(List.of(Map.of("message", ex.getMessage())));
+        response.setTimestamp(LocalDateTime.now());
+
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
     }
 
 }
