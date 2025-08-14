@@ -15,4 +15,5 @@ public interface AccountService {
     ApiResponse<PagedResultDTO<DisplayAccountDTO>> listUsers(int page, int size,AccountPrincipal principal);
     ApiResponse<DisplayAccountDTO> createAccount(CreateAccountRequest request, AccountPrincipal principal);
     ApiResponse<DisplayAccountDTO> updateStatus(Integer id, AccountStatus request, AccountPrincipal principal);
+    ApiResponse<DisplayAccountDTO> changeRole(Integer id, List<RoleName> roleNames, AccountPrincipal principal);
 }
