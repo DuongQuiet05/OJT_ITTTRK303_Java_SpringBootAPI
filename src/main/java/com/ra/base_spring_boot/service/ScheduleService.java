@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.services;
+package com.ra.base_spring_boot.service;
 
 import com.ra.base_spring_boot.dto.req.ScheduleRequestDTO;
 import com.ra.base_spring_boot.dto.resp.PaginationResponse;

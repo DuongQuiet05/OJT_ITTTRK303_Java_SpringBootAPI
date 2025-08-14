@@ -1,25 +1,21 @@
-package com.ra.base_spring_boot.services.impl;
+package com.ra.base_spring_boot.service.impl;
 
 import com.ra.base_spring_boot.dto.req.ScheduleRequestDTO;
 import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 import com.ra.base_spring_boot.dto.resp.ScheduleResponseDTO;
 import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.model.entity.Schedule;
-import com.ra.base_spring_boot.model.entity.Route;
-import com.ra.base_spring_boot.model.entity.Bus;
 import com.ra.base_spring_boot.model.constants.ScheduleStatus;
 import com.ra.base_spring_boot.repository.ScheduleRepository;
-import com.ra.base_spring_boot.services.ScheduleService;
+import com.ra.base_spring_boot.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Collectors;
 

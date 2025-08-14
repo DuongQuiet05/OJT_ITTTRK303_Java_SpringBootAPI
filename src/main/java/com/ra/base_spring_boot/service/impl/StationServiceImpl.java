@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.services.impl;
+package com.ra.base_spring_boot.service.impl;
 
 
 import com.ra.base_spring_boot.dto.req.StationDto;
@@ -7,7 +7,7 @@ import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.repository.StationRepository;
 import com.ra.base_spring_boot.security.exception.ExistDataException;
-import com.ra.base_spring_boot.services.StationService;
+import com.ra.base_spring_boot.service.StationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;

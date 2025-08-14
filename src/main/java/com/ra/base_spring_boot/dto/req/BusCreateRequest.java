@@ -21,6 +21,6 @@ public class BusCreateRequest {
     private Integer capacity;
 
     @NotNull
-    private Long companyId;
+    private Integer companyId;
 }
 

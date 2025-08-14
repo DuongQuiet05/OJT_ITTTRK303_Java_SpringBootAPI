@@ -4,6 +4,7 @@ import com.ra.base_spring_boot.dto.req.BusCreateRequest;
 import com.ra.base_spring_boot.dto.req.BusUpdateRequest;
 import com.ra.base_spring_boot.dto.resp.BusDTO;
 import com.ra.base_spring_boot.dto.resp.PaginationResponse;
+import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.model.constants.BusStatus;
 import com.ra.base_spring_boot.model.entity.Bus;
 import com.ra.base_spring_boot.model.entity.BusCompany;
@@ -26,9 +27,11 @@ public class BusServiceImpl implements BusService {
     private final BusCompanyRepository busCompanyRepository;
 
     @Override
-    public PaginationResponse<BusDTO> getAll(String search, Pageable pageable) {
+    public PaginationResponse<BusDTO> getAll(String search, int page, int size, String[] sort) {
+        Sort.Direction direction = sort.length > 1 && sort[1].equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sort[0]));
         Specification<Bus> spec = (root, query, cb) -> {
-            if (StringUtils.hasText(search)) {
+            if (org.springframework.util.StringUtils.hasText(search)) {
                 return cb.or(
                     cb.like(cb.lower(root.get("name")), "%" + search.toLowerCase() + "%"),
                     cb.like(cb.lower(root.get("licensePlate")), "%" + search.toLowerCase() + "%")
@@ -36,16 +39,18 @@ public class BusServiceImpl implements BusService {
             }
             return cb.conjunction();
         };
-        Page<Bus> page = busRepository.findAll(spec, pageable);
-        List<BusDTO> items = page.getContent().stream().map(this::toResponse).collect(Collectors.toList());
+        Page<Bus> pageResult = busRepository.findAll(spec, pageable);
+        List<BusDTO> items = pageResult.getContent().stream().map(this::toResponse).collect(Collectors.toList());
         PaginationResponse<BusDTO> resp = new PaginationResponse<>();
         resp.setItems(items);
-        PaginationResponse.Pagination pagination = new PaginationResponse.Pagination();
-        pagination.setCurrentPage(pageable.getPageNumber() + 1);
-        pagination.setPageSize(pageable.getPageSize());
-        pagination.setTotalPages(page.getTotalPages());
-        pagination.setTotalItems(page.getTotalElements());
-        resp.setPagination(pagination);
+        resp.setPagination(
+            PaginationDTO.builder()
+                .currentPage(page + 1)
+                .pageSize(size)
+                .totalPages(pageResult.getTotalPages())
+                .totalItems(pageResult.getTotalElements())
+                .build()
+        );
         return resp;
     }
 
@@ -65,7 +70,7 @@ public class BusServiceImpl implements BusService {
     }
 
     @Override
-    public BusDTO update(Long id, BusUpdateRequest request) {
+    public BusDTO update(Integer id, BusUpdateRequest request) {
         Bus bus = busRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Bus not found"));
         BusCompany company = busCompanyRepository.findById(request.getCompanyId())
                 .orElseThrow(() -> new EntityNotFoundException("Company not found"));
@@ -79,26 +84,26 @@ public class BusServiceImpl implements BusService {
     }
 
     @Override
-    public void softDelete(Long id) {
+    public void softDelete(Integer id) {
         Bus bus = busRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Bus not found"));
         bus.setStatus(BusStatus.INACTIVE);
         busRepository.save(bus);
     }
 
     @Override
-    public BusDTO getById(Long id) {
+    public BusDTO getById(Integer id) {
         Bus bus = busRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Bus not found"));
         return toResponse(bus);
     }
 
     private BusDTO toResponse(Bus bus) {
         BusDTO resp = new BusDTO();
-        resp.setId(Long.valueOf(bus.getId()));
+        resp.setId(bus.getId());
         resp.setName(bus.getName());
         resp.setDescriptions(bus.getDescriptions());
         resp.setLicensePlate(bus.getLicensePlate());
         resp.setCapacity(bus.getCapacity());
-        resp.setCompanyId(Long.valueOf(bus.getCompany().getId()));
+        resp.setCompanyId(bus.getCompany().getId());
         resp.setStatus(bus.getStatus() != null ? bus.getStatus().name() : null);
         return resp;
     }
