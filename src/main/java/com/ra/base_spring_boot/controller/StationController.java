@@ -31,7 +31,7 @@ public class StationController {
 
     @Operation(summary = "Lấy chi tiết bến xe theo ID")
     @GetMapping("/{id}")
-    public ResponseEntity<Station> getStationById(@PathVariable Long id) {
+    public ResponseEntity<Station> getStationById(@PathVariable Integer id) {
         return ResponseEntity.ok(stationService.findById(id));
     }
 
@@ -43,13 +43,13 @@ public class StationController {
 
     @Operation(summary = "Cập nhật bến xe")
     @PutMapping("/{id}")
-    public ResponseEntity<Station> updateStation(@PathVariable Long id, @Valid @RequestBody StationDto stationDto) {
+    public ResponseEntity<Station> updateStation(@PathVariable Integer id, @Valid @RequestBody StationDto stationDto) {
         return ResponseEntity.ok(stationService.update(id, stationDto));
     }
 
     @Operation(summary = "Xóa bến xe")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteStation(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteStation(@PathVariable Integer id) {
         stationService.delete(id);
         return ResponseEntity.noContent().build();
     }

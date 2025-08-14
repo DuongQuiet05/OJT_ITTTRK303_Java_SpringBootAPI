@@ -48,12 +48,10 @@ public class ScheduleServiceImp implements ScheduleService {
     @Override
     @Transactional
     public ScheduleResponseDTO createSchedule(ScheduleRequestDTO dto) {
-        // Validate departure time is before arrival time
         if (!dto.getDepartureTime().isBefore(dto.getArrivalTime())) {
             throw new RuntimeException("Thời gian khởi hành phải trước thời gian đến");
         }
 
-        // Validate available seats <= total seats
         if (dto.getAvailableSeat() > dto.getTotalSeats()) {
             throw new RuntimeException("Số ghế trống không được vượt quá tổng số ghế");
         }

@@ -5,9 +5,9 @@ import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 import com.ra.base_spring_boot.model.entity.Station;
 
 public interface StationService {
-    Station findById(Long id);
+    Station findById(Integer id);
     Station save(StationDto stationDto);
-    Station update(Long id, StationDto stationDto);
-    void delete(Long id);
+    Station update(Integer id, StationDto stationDto);
+    void delete(Integer id);
     PaginationResponse<StationDto> findAllWithPagination(int page, int size, String name, String sortBy, String direction);
 }
