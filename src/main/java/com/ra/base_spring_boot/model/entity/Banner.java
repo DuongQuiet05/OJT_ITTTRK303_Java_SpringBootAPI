@@ -21,4 +21,7 @@ public class Banner extends BaseObject {
 
     @Column(name = "position", nullable = false)
     private String position;
+
+    @Column(name = "status", nullable = false)
+    private Boolean status = true;
 }

@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/base_core
     username: root
-    password: 171205Duong@
+    password: 1234@
   jpa:
     database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:
@@ -33,6 +33,9 @@ jwt:
     key: Ascmkkqdnmsdfrtgsyuhidj21ue120938219321ndsad
   expired:
     access: 864000
+
+server:
+  port: 8080
 
 cloudinary:
   cloud-name: dt0n424nb
