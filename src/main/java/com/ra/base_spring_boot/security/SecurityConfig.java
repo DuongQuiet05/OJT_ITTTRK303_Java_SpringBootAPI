@@ -2,7 +2,11 @@ package com.ra.base_spring_boot.security;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.ra.base_spring_boot.advice.CustomAuthEntryPoint;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
+import com.ra.base_spring_boot.repository.BlacklistTokenRepo;
 import com.ra.base_spring_boot.security.jwt.JwtAuthFilter;
 import com.ra.base_spring_boot.security.jwt.JwtTokenProvider;
 import com.ra.base_spring_boot.security.principle.CustomAccountDetailsService;
@@ -30,23 +34,26 @@ public class SecurityConfig {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final CustomAccountDetailsService userDetailsService;
+    private final BlacklistTokenRepo blacklistTokenRepo;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        JwtAuthFilter jwtFilter = new JwtAuthFilter(jwtTokenProvider, userDetailsService);
+    public SecurityFilterChain filterChain(HttpSecurity http, CustomAuthEntryPoint customAuthEntryPoint,  ObjectMapper mapper) throws Exception {
+        JwtAuthFilter jwtFilter = new JwtAuthFilter(jwtTokenProvider, userDetailsService, blacklistTokenRepo);
 
         http
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+//                .authorizeHttpRequests(auth -> auth
+//                        .requestMatchers(
+//                                "/api/auth/**",
+//                                "/v3/api-docs/**",
+//                                "/swagger-ui.html",
+//                                "/swagger-ui/**"
+//                        ).permitAll()
+//                        .anyRequest().authenticated()
+//                )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(
-                                "/api/auth/**",
-                                "/v3/api-docs/**",
-                                "/swagger-ui.html",
-                                "/swagger-ui/**",
-                                "/api/buses/**"
-                        ).permitAll()
-                        .anyRequest().authenticated()
+                    .anyRequest().permitAll() // Cho phép tất cả request
                 )
                 .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
                     response.setStatus(HttpStatus.UNAUTHORIZED.value());
@@ -58,9 +65,12 @@ public class SecurityConfig {
                     res.setMessage("Bạn chưa đăng nhập hoặc token không hợp lệ");
                     res.setErrors(List.of(Map.of("message", "Bạn cần đăng nhập để thực hiện chức năng này!")));
                     res.setTimestamp(LocalDateTime.now());
-
-                    new ObjectMapper().writeValue(response.getWriter(), res);
+                    mapper.writeValue(response.getWriter(), res);
                 }))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint(customAuthEntryPoint)
+                )
+
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
