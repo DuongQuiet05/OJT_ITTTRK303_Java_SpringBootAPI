@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.controller;
 
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
@@ -16,6 +17,7 @@ import java.util.Map;
 @RequestMapping("/api/test")
 public class TestTokenController {
 
+    @Operation(summary = "Lấy thông tin người dùng từ token hiện tại")
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<String>> getCurrentUser() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();

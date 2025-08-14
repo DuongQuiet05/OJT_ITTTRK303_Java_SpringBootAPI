@@ -3,11 +3,12 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
 import com.ra.base_spring_boot.dto.resp.account.DisplayAccountDTO;
 import com.ra.base_spring_boot.dto.resp.page.PagedResultDTO;
-import com.ra.base_spring_boot.dto.resquest.account.CreateAccountRequest;
+import com.ra.base_spring_boot.dto.req.CreateAccountRequest;
 import com.ra.base_spring_boot.model.constants.AccountStatus;
 import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.service.AccountService;
+import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
@@ -24,6 +25,7 @@ public class AccountController {
     private final AccountService accountService;
 
 
+    @Operation(summary = "Lấy danh sách tài khoản (phân trang)")
     @GetMapping
     public ApiResponse<PagedResultDTO<DisplayAccountDTO>> listUsers(
             @RequestParam(defaultValue = "0") int page,
@@ -33,7 +35,7 @@ public class AccountController {
         return accountService.listUsers(page, size,principal);
     }
 
-
+    @Operation(summary = "Tạo tài khoản mới")
     @PostMapping
     public ApiResponse<DisplayAccountDTO> createAccount(
             @Valid @RequestBody CreateAccountRequest request,
@@ -42,7 +44,7 @@ public class AccountController {
         return accountService.createAccount(request, principal);
     }
 
-
+    @Operation(summary = "Cập nhật trạng thái tài khoản")
     @PatchMapping("/{id}/status")
     public ApiResponse<DisplayAccountDTO> updateStatus(
             @PathVariable Integer id,
