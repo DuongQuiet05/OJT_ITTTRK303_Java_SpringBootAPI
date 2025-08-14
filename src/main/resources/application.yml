@@ -30,10 +30,14 @@ spring:
 
 jwt:
   secret:
-    key: f83f71d9cd50aae4cde28e786886b821a4d044903f259067540a4649e4e4087a
+    key: Ascmkkqdnmsdfrtgsyuhidj21ue120938219321ndsad
   expired:
-    access: 7200000
+    access: 864000
 
+cloudinary:
+  cloud-name: dt0n424nb
+  api-key: 375722427327395
+  api-secret: 15X8KTlTGz4jP59x9LgnJKwle6o
 
 
 
