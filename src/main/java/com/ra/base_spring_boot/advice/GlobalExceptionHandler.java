@@ -116,16 +116,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(res);
     }
 
-    @ExceptionHandler(TokenRevokedException.class)
-    public ResponseEntity<ApiResponse<Object>> handleTokenRevoked(TokenRevokedException ex) {
-        ApiResponse<Object> response = new ApiResponse<>();
-        response.setSuccess(false);
-        response.setMessage("Token không hợp lệ hoặc đã bị thu hồi");
-        response.setData(null);
-        response.setErrors(List.of(Map.of("message", ex.getMessage())));
-        response.setTimestamp(LocalDateTime.now());
-
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
-    }
+//    @ExceptionHandler(TokenRevokedException.class)
+//    public ResponseEntity<ApiResponse<Object>> handleTokenRevoked(TokenRevokedException ex) {
+//        ApiResponse<Object> response = new ApiResponse<>();
+//        response.setSuccess(false);
+//        response.setMessage("Token không hợp lệ hoặc đã bị thu hồi");
+//        response.setData(null);
+//        response.setErrors(List.of(Map.of("message", ex.getMessage())));
+//        response.setTimestamp(LocalDateTime.now());
+//
+//        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(response);
+//    }
 
 }
