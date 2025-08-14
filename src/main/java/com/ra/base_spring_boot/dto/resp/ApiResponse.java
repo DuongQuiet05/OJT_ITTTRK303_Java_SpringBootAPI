@@ -18,7 +18,6 @@ public class ApiResponse<T> {
     private List<Object> errors;
     private LocalDateTime timestamp;
 
-    // Constructor cho thành công
     public ApiResponse(T data, String message) {
         this.success = true;
         this.message = message;
@@ -27,7 +26,6 @@ public class ApiResponse<T> {
         this.timestamp = LocalDateTime.now();
     }
 
-    // Constructor cho thất bại
     public ApiResponse(String message, List<Object> errors) {
         this.success = false;
         this.message = message;
@@ -36,7 +34,6 @@ public class ApiResponse<T> {
         this.timestamp = LocalDateTime.now();
     }
 
-    // Static factory
     public static <T> ApiResponse<T> success(T data, String message) {
         return new ApiResponse<>(data, message);
     }
