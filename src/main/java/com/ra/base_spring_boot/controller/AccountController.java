@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
 import com.ra.base_spring_boot.dto.resp.account.DisplayAccountDTO;
 import com.ra.base_spring_boot.dto.resp.page.PagedResultDTO;
-import com.ra.base_spring_boot.dto.resquest.account.CreateAccountRequest;
+import com.ra.base_spring_boot.dto.req.CreateAccountRequest;
 import com.ra.base_spring_boot.model.constants.AccountStatus;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.service.AccountService;
