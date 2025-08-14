@@ -9,7 +9,7 @@ import java.util.Optional;
 
 public interface BusCompanyService {
 
-    PaginationResponse<BusCompanyResponse> getAll(String search, Pageable pageable);
+    PaginationResponse<BusCompanyResponse> getAll(String search, int page, int size, String[] sort);
 
     Optional<BusCompanyResponse> getById(Integer id);
 

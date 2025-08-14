@@ -1,13 +1,13 @@
 package com.ra.base_spring_boot.security.jwt;
 
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
-import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.*;
 import io.jsonwebtoken.security.Keys;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
+import io.jsonwebtoken.security.SignatureException;
 
 import java.security.Key;
 import java.util.Date;
@@ -31,7 +31,7 @@ public class JwtTokenProvider {
         Date expiry = new Date(now.getTime() + expirationMs);
 
         return Jwts.builder()
-                .setSubject(principal.getEmail())
+                .setSubject(principal.getEmail())                  // subject = email
                 .claim("id", principal.getId())
                 .claim("roles", principal.getAuthorities().stream()
                         .map(GrantedAuthority::getAuthority)
@@ -58,8 +58,28 @@ public class JwtTokenProvider {
                     .build()
                     .parseClaimsJws(token);
             return true;
+        } catch (ExpiredJwtException e) {
+            System.out.println("Token hết hạn");
+        } catch (UnsupportedJwtException e) {
+            System.out.println("Token không được hỗ trợ");
+        } catch (MalformedJwtException e) {
+            System.out.println("Token sai định dạng");
+        } catch (SignatureException e) {
+            System.out.println("Chữ ký không hợp lệ");
         } catch (Exception e) {
-            return false;
+            System.out.println("Token không hợp lệ: " + e.getMessage());
         }
+        return false;
     }
+
+    public Date getExpiryDateFromToken(String token) {
+        return Jwts.parserBuilder()
+                .setSigningKey(secretKey.getBytes())
+                .build()
+                .parseClaimsJws(token)
+                .getBody()
+                .getExpiration();
+    }
+
+
 }

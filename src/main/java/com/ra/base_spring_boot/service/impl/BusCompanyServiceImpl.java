@@ -3,13 +3,16 @@ package com.ra.base_spring_boot.service.impl;
 import com.ra.base_spring_boot.dto.req.BusCompanyRequest;
 import com.ra.base_spring_boot.dto.resp.BusCompanyResponse;
 import com.ra.base_spring_boot.dto.resp.PaginationResponse;
+import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.model.constants.BusCompanyStatus;
 import com.ra.base_spring_boot.model.entity.BusCompany;
 import com.ra.base_spring_boot.repository.BusCompanyRepository;
 import com.ra.base_spring_boot.service.BusCompanyService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -31,29 +34,29 @@ public class BusCompanyServiceImpl implements BusCompanyService {
                 .build();
     }
 
-    @Override
-    public PaginationResponse<BusCompanyResponse> getAll(String search, Pageable pageable) {
-        Page<BusCompanyResponse> pageResult;
 
+
+    @Override
+    public PaginationResponse<BusCompanyResponse> getAll(String search, int page, int size, String[] sort) {
+        Sort.Direction direction = sort.length > 1 && sort[1].equalsIgnoreCase("desc") ? Sort.Direction.DESC : Sort.Direction.ASC;
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by(direction, sort[0]));
+        Page<BusCompanyResponse> pageResult;
         if (search != null && !search.trim().isEmpty()) {
             pageResult = repository.findByStatusAndCompanyNameContainingIgnoreCase(
-                    BusCompanyStatus.ENABLE, search, pageable
+                    BusCompanyStatus.ENABLE, search, pageRequest
             ).map(this::mapToResp);
         } else {
-            pageResult = repository.findByStatus(BusCompanyStatus.ENABLE, pageable)
+            pageResult = repository.findByStatus(BusCompanyStatus.ENABLE, pageRequest)
                     .map(this::mapToResp);
         }
-
         PaginationResponse<BusCompanyResponse> response = new PaginationResponse<>();
         response.setItems(pageResult.getContent());
-
-        PaginationResponse.Pagination pagination = new PaginationResponse.Pagination();
-        pagination.setCurrentPage(pageResult.getNumber());
-        pagination.setPageSize(pageResult.getSize());
-        pagination.setTotalPages(pageResult.getTotalPages());
-        pagination.setTotalItems(pageResult.getTotalElements());
-
-        response.setPagination(pagination);
+        response.setPagination(PaginationDTO.builder()
+                .currentPage(page + 1)
+                .pageSize(size)
+                .totalPages(pageResult.getTotalPages())
+                .totalItems(pageResult.getTotalElements())
+                .build());
         return response;
     }
 

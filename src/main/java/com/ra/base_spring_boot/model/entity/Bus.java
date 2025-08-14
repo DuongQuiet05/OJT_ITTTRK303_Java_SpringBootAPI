@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
 import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.constants.BusStatus;
 import com.ra.base_spring_boot.model.entity.weeks.BusStation;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -63,5 +64,8 @@ public class Bus extends BaseObject {
     @OneToMany(mappedBy = "bus")
     private Set<BusStation> busStations = new HashSet<>();
     
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false)
+    private BusStatus status;
 
 }

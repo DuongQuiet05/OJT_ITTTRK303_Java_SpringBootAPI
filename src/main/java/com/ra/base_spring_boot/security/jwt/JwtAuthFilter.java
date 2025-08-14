@@ -1,5 +1,7 @@
 package com.ra.base_spring_boot.security.jwt;
 
+import com.ra.base_spring_boot.exception.TokenRevokedException;
+import com.ra.base_spring_boot.repository.BlacklistTokenRepo;
 import com.ra.base_spring_boot.security.principle.CustomAccountDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -20,6 +22,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final CustomAccountDetailsService userDetailsService;
+    private final BlacklistTokenRepo blacklistTokenRepo;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request,
@@ -30,6 +33,12 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String token = getTokenFromRequest(request);
 
         if (StringUtils.hasText(token) && jwtTokenProvider.validateToken(token)) {
+
+            // check black list
+            if (blacklistTokenRepo.existsByToken(token)) {
+                throw new TokenRevokedException("Token đã bị thu hồi");
+            }
+
             String email = jwtTokenProvider.getEmailFromToken(token);
 
             UserDetails userDetails = userDetailsService.loadUserByUsername(email);
