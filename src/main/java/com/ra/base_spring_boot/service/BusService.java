@@ -13,4 +13,3 @@ public interface BusService {
     void softDelete(Long id);
     BusDTO getById(Long id);
 }
-
