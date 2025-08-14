@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.security.principle;
 
 
 import com.ra.base_spring_boot.model.constants.AccountStatus;
+import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.model.entity.Account;
 import com.ra.base_spring_boot.model.entity.Role;
 import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
@@ -46,6 +47,10 @@ public class AccountPrincipal implements UserDetails {
         return account.getStatus() == AccountStatus.ACTIVE;
     }
 
+    public boolean hasRole(RoleName role) {
+        return getAuthorities().stream()
+                .anyMatch(auth -> auth.getAuthority().equals(role.name()));
+    }
 
 
     @Override
