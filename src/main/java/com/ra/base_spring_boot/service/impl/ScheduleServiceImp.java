@@ -6,6 +6,8 @@ import com.ra.base_spring_boot.dto.resp.ScheduleResponseDTO;
 import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.model.entity.Schedule;
 import com.ra.base_spring_boot.model.constants.ScheduleStatus;
+import com.ra.base_spring_boot.repository.BusRepository;
+import com.ra.base_spring_boot.repository.RouteRepository;
 import com.ra.base_spring_boot.repository.ScheduleRepository;
 import com.ra.base_spring_boot.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +20,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import com.ra.base_spring_boot.model.entity.Bus;
+import com.ra.base_spring_boot.model.entity.Route;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +29,8 @@ import java.util.stream.Collectors;
 public class ScheduleServiceImp implements ScheduleService {
 
     private final ScheduleRepository scheduleRepository;
+    private final BusRepository busRepository;
+    private final RouteRepository routeRepository;
 
     @Override
     public PaginationResponse<ScheduleResponseDTO> getAllSchedules(String search, int page, int size, String[] sort) {
@@ -58,6 +64,15 @@ public class ScheduleServiceImp implements ScheduleService {
         schedule.setAvailableSeat(dto.getAvailableSeat());
         schedule.setTotalSeats(dto.getTotalSeats());
         schedule.setStatus(ScheduleStatus.valueOf(dto.getStatus()));
+
+        // Set Bus entity
+        Bus bus = busRepository.findById(dto.getBusId())
+            .orElseThrow(() -> new RuntimeException("Bus not found"));
+        schedule.setBus(bus);
+        // Set Route entity
+        Route route = routeRepository.findById(dto.getRouteId())
+            .orElseThrow(() -> new RuntimeException("Route not found"));
+        schedule.setRoute(route);
 
         Schedule savedSchedule = scheduleRepository.save(schedule);
         return convertToResponseDTO(savedSchedule);
