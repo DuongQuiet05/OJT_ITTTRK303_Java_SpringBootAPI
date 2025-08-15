@@ -97,6 +97,10 @@ public class AccountServiceImpl implements AccountService {
                     AccountRole accountRole = new AccountRole();
                     accountRole.setAccount(acc);
                     accountRole.setRole(roleEntity);
+                    // Set id for AccountRole
+                    accountRole.setId(new com.ra.base_spring_boot.model.entity.ids.AccountRoleId(
+                        acc.getId(), roleEntity.getId()
+                    ));
                     return accountRole;
                 })
                 .collect(Collectors.toSet());

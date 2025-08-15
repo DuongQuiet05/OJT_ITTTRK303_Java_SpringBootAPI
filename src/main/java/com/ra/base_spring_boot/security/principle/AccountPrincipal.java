@@ -53,6 +53,7 @@ public class AccountPrincipal implements UserDetails {
     }
 
 
+
     @Override
     public boolean isEnabled() {
         return account.getStatus() == AccountStatus.ACTIVE;
