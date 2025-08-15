@@ -5,6 +5,7 @@ import com.ra.base_spring_boot.dto.resp.account.DisplayAccountDTO;
 import com.ra.base_spring_boot.dto.resp.page.PagedResultDTO;
 import com.ra.base_spring_boot.dto.req.CreateAccountRequest;
 import com.ra.base_spring_boot.model.constants.AccountStatus;
+import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.service.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -13,6 +14,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import jakarta.validation.Valid;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/accounts")
@@ -49,5 +52,13 @@ public class AccountController {
             @AuthenticationPrincipal AccountPrincipal principal
     ) {
         return accountService.updateStatus(id, status, principal);
+    }
+    @PutMapping("/{id}/roles")
+    public ApiResponse<DisplayAccountDTO> changeRole(
+            @PathVariable Integer id,
+            @RequestBody List<RoleName> roleNames,
+            @AuthenticationPrincipal AccountPrincipal principal
+    ) {
+        return accountService.changeRole(id, roleNames, principal);
     }
 }

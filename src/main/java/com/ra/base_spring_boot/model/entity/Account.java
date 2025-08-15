@@ -54,7 +54,7 @@ public class Account extends BaseObject {
     @OneToMany(mappedBy = "account")
     private Set<Payment> payments = new HashSet<>();
 
-    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true,fetch = FetchType.EAGER)
     private Set<AccountRole> accountRoles = new HashSet<>();
 
 }

@@ -4,9 +4,10 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/base_core
     username: root
-    password: 171205Duong@
+    password: 265205
+  jooq:
+    sql-dialect: org.hibernate.dialect.MySQL8Dialect
   jpa:
-    database-platform: org.hibernate.dialect.MySQL8Dialect
     hibernate:
       naming:
         physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
@@ -38,6 +39,6 @@ cloudinary:
   cloud-name: dt0n424nb
   api-key: 375722427327395
   api-secret: 15X8KTlTGz4jP59x9LgnJKwle6o
-debug: true
+
 
 
