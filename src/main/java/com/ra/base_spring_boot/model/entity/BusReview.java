@@ -1,0 +1,51 @@
+package com.ra.base_spring_boot.model.entity;
+
+import com.ra.base_spring_boot.model.base.BaseObject;
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(
+        name = "bus_review",
+        uniqueConstraints = @UniqueConstraint(
+                name = "uk_review_account_bus",
+                columnNames = {"account_id", "bus_id"}
+        )
+)
+@Getter
+@Setter
+@NoArgsConstructor
+public class BusReview extends BaseObject {
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "account_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_review_account"))
+    private Account account;
+
+    @ManyToOne( optional = false)
+    @JoinColumn(name = "bus_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_review_bus"))
+    private Bus bus;
+
+    @Column(name = "rating", nullable = false)
+    private Integer rating;    // 1–5 (validate ở DTO/service)
+
+
+    @Lob
+    @Column(name = "review")
+    private String review;
+
+    @CreationTimestamp
+    @Column(name = "created_at", updatable = false)
+    private LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
+}
