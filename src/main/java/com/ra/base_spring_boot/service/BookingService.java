@@ -6,6 +6,6 @@ import com.ra.base_spring_boot.dto.resp.TicketResponseDTO;
 import com.ra.base_spring_boot.model.entity.Account;
 
 public interface BookingService {
-    TicketResponseDTO bookTicket(BookTicketRequest request, Account currentUser);
-    TicketResponseDTO cancelTicket(Integer ticketId, CancelTicketRequest request, Account currentUser);
+    TicketResponseDTO bookTicket(BookTicketRequest request);
+    TicketResponseDTO cancelTicket(Integer ticketId, CancelTicketRequest request);
 }

@@ -8,9 +8,13 @@ import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.model.constants.TicketStatus;
 import com.ra.base_spring_boot.model.entity.*;
 import com.ra.base_spring_boot.repository.*;
+import com.ra.base_spring_boot.security.principle.AccountPrincipal;
+import com.ra.base_spring_boot.security.principle.CustomAccountDetailsService;
 import com.ra.base_spring_boot.service.BookingService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,7 +35,11 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
-    public TicketResponseDTO bookTicket(BookTicketRequest request, Account currentUser) {
+    public TicketResponseDTO bookTicket(BookTicketRequest request) {
+
+        Account currentUser = getCurrentUser();
+
+
         // Check ghế đã được đặt cho schedule chưa (chỉ tính BOOKED)
         if (ticketRepository.existsBookedByScheduleAndSeat(request.getScheduleId(), request.getSeatId())) {
             throw new IllegalStateException("Ghế này đã được đặt cho lịch trình này");
@@ -92,7 +100,8 @@ public class BookingServiceImpl implements BookingService {
 
     @Override
     @Transactional
-    public TicketResponseDTO cancelTicket(Integer ticketId, CancelTicketRequest request, Account currentUser) {
+    public TicketResponseDTO cancelTicket(Integer ticketId, CancelTicketRequest request) {
+        Account currentUser = getCurrentUser();
         Ticket ticket = ticketRepository.findById(ticketId)
                 .orElseThrow(() -> new EntityNotFoundException("Không tìm thấy vé"));
 
@@ -162,5 +171,14 @@ public class BookingServiceImpl implements BookingService {
                 .accountId(t.getAccount().getId())
                 .customerName(t.getAccount().getLastName() + " " + t.getAccount().getFirstName())
                 .build();
+    }
+
+    private Account getCurrentUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !authentication.isAuthenticated() || authentication.getPrincipal().equals("anonymousUser")) {
+            throw new SecurityException("Bạn chưa đăng nhập");
+        }
+        AccountPrincipal principal = (AccountPrincipal) authentication.getPrincipal();
+        return principal.getAccount();
     }
 }

@@ -2,7 +2,6 @@ package com.ra.base_spring_boot.service;
 
 import com.ra.base_spring_boot.dto.req.RouteRequestDTO;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
-import com.ra.base_spring_boot.dto.resp.PaginationResponse;
 import com.ra.base_spring_boot.dto.resp.RouteResponseDTO;
 import com.ra.base_spring_boot.dto.resp.page.PagedResultDTO;
 

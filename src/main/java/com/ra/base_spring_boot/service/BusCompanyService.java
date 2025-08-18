@@ -2,8 +2,7 @@ package com.ra.base_spring_boot.service;
 
 import com.ra.base_spring_boot.dto.req.BusCompanyRequest;
 import com.ra.base_spring_boot.dto.resp.BusCompanyResponse;
-import com.ra.base_spring_boot.dto.resp.PaginationResponse;
-import org.springframework.data.domain.Pageable;
+import com.ra.base_spring_boot.dto.resp.page.PaginationResponse;
 
 import java.util.Optional;
 
