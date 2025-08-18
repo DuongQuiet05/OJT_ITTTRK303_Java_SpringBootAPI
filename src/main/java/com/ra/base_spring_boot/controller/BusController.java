@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.req.BusCreateRequest;
 import com.ra.base_spring_boot.dto.req.BusUpdateRequest;
 import com.ra.base_spring_boot.dto.resp.BusDTO;
-import com.ra.base_spring_boot.dto.resp.PaginationResponse;
+import com.ra.base_spring_boot.dto.resp.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
 import com.ra.base_spring_boot.service.BusService;
 import io.swagger.v3.oas.annotations.Operation;

@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.service.impl;
 import com.ra.base_spring_boot.dto.req.CreateReviewRequest;
 import com.ra.base_spring_boot.dto.req.UpdateReviewRequest;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
-import com.ra.base_spring_boot.dto.resp.PaginationResponse;
+import com.ra.base_spring_boot.dto.resp.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.resp.ReviewResponse;
 import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;

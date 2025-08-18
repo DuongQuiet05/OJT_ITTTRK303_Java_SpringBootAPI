@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.controller;
 import com.ra.base_spring_boot.dto.req.StationDto;
 import com.ra.base_spring_boot.dto.resp.ApiResponse;
-import com.ra.base_spring_boot.dto.resp.PaginationResponse;
+import com.ra.base_spring_boot.dto.resp.page.PaginationResponse;
 import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.service.StationService;
 import io.swagger.v3.oas.annotations.Operation;

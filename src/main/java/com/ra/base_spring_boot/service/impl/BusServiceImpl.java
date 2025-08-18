@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.service.impl;
 import com.ra.base_spring_boot.dto.req.BusCreateRequest;
 import com.ra.base_spring_boot.dto.req.BusUpdateRequest;
 import com.ra.base_spring_boot.dto.resp.BusDTO;
-import com.ra.base_spring_boot.dto.resp.PaginationResponse;
+import com.ra.base_spring_boot.dto.resp.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.resp.page.PaginationDTO;
 import com.ra.base_spring_boot.model.constants.BusStatus;
 import com.ra.base_spring_boot.model.entity.Bus;
@@ -16,7 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.util.StringUtils;
+
 import java.util.List;
 import java.util.stream.Collectors;
 
