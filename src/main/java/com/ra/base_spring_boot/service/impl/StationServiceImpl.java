@@ -25,8 +25,9 @@ public class StationServiceImpl implements StationService {
 
     @Autowired
     private StationRepository stationRepository;
+
     @Override
-    public Station findById(Long id) {
+    public Station findById(Integer id) {
         return stationRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy bến xe với ID " + id));
     }
@@ -56,7 +57,7 @@ public class StationServiceImpl implements StationService {
     }
 
     @Override
-    public Station update(Long id, StationDto stationDto) {
+    public Station update(Integer id, StationDto stationDto) {
         Station existing = findById(id);
         existing.setName(stationDto.getName());
         existing.setImage(stationDto.getImage());
@@ -67,7 +68,7 @@ public class StationServiceImpl implements StationService {
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(Integer id) {
         Station existing = findById(id);
         stationRepository.delete(existing);
     }

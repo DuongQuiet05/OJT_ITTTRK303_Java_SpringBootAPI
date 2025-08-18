@@ -2,8 +2,7 @@ package com.ra.base_spring_boot.repository;
 
 import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.model.entity.Account;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -35,7 +34,6 @@ public interface AccountRepo extends JpaRepository<Account,Integer> {
     Optional<Account> findAccountByEmail(String email);
 
     boolean existsByEmailAndIdNot(String email, Integer id);
-
     boolean existsByPhoneAndIdNot(String phone, Integer id);
     @Query("SELECT a FROM Account a JOIN a.accountRoles ar WHERE ar.role.roleName = :roleName")
     List<Account> findByRoleName(@Param("roleName") RoleName roleName);

@@ -11,6 +11,7 @@ import com.ra.base_spring_boot.model.constants.AccountStatus;
 import com.ra.base_spring_boot.model.constants.RoleName;
 import com.ra.base_spring_boot.model.entity.Account;
 import com.ra.base_spring_boot.model.entity.Role;
+import com.ra.base_spring_boot.model.entity.ids.AccountRoleId;
 import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
 import com.ra.base_spring_boot.repository.AccountRepo;
 import com.ra.base_spring_boot.repository.RoleRepo;
@@ -18,6 +19,7 @@ import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.service.AccountService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.coyote.BadRequestException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -110,6 +112,46 @@ public class AccountServiceImpl implements AccountService {
         return ApiResponse.success(toDisplayDTO(acc), "Tạo tài khoản thành công");
     }
 
+    @Override
+    @Transactional
+    public ApiResponse<DisplayAccountDTO> changeRole(Integer id, List<RoleName> roleNames, AccountPrincipal principal) {
+        if (principal.getAccount().getAccountRoles()
+                .stream()
+                .noneMatch(r -> r.getRole().getRoleName() == RoleName.ROLE_ADMIN)) {
+            throw new HttpForbiden("Bạn không có quyền thay đổi role của người dùng!");
+        }
+
+        Account accountChangeRole = accountRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy tài khoản"));
+
+        // Lấy danh sách Role từ roleNames
+        List<Role> roles = roleNames.stream()
+                .map(r -> roleRepo.findByRoleName(r)
+                        .orElseThrow(() -> new NoSuchElementException("Role không tồn tại: " + r)))
+                .collect(Collectors.toList());
+
+        // Xóa những AccountRole cũ không còn trong roles mới
+        accountChangeRole.getAccountRoles().removeIf(ar -> !roles.contains(ar.getRole()));
+
+        // Thêm các role mới nếu chưa tồn tại
+        for (Role role : roles) {
+            boolean exists = accountChangeRole.getAccountRoles().stream()
+                    .anyMatch(ar -> ar.getRole().equals(role));
+            if (!exists) {
+                AccountRole ar = new AccountRole();
+                ar.setAccount(accountChangeRole);
+                ar.setRole(role);
+                // Gán composite key nếu dùng @EmbeddedId
+                ar.setId(new AccountRoleId(accountChangeRole.getId(), role.getId()));
+                accountChangeRole.getAccountRoles().add(ar);
+            }
+        }
+
+        accountRepo.save(accountChangeRole);
+
+        return ApiResponse.success(toDisplayDTO(accountChangeRole), "Thay đổi quyền thành công");
+    }
+
 
     @Override
     public ApiResponse<DisplayAccountDTO> updateStatus(Integer id, AccountStatus request, AccountPrincipal principal) {
@@ -151,3 +193,5 @@ public class AccountServiceImpl implements AccountService {
         );
     }
 }
+
+
