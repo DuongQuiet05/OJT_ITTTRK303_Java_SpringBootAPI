@@ -1,7 +1,9 @@
 package com.ra.base_spring_boot.security.jwt;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.ra.base_spring_boot.dto.ApiResponse;
+import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.exception.TokenRevokedException;
+import com.ra.base_spring_boot.repository.BlacklistTokenRepo;
 import com.ra.base_spring_boot.security.principle.CustomAccountDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -16,6 +18,7 @@ import org.springframework.security.web.authentication.WebAuthenticationDetailsS
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
@@ -59,7 +62,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
             ApiResponse<Object> body = new ApiResponse<>();
             body.setSuccess(false);
-            body.setMessage("Token không hợp lệ hoặc đã bị thu hồi");
+            body.setMessage("Token is invalid or has been revoked");
             body.setErrors(List.of(Map.of(
                     "path", request.getRequestURI(),
                     "message", ex.getMessage()

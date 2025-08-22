@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.dto;
+package com.ra.base_spring_boot.dto.response;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

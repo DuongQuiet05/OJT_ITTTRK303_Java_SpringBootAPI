@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.advice;
 
 
-import com.ra.base_spring_boot.dto.ApiResponse;
+import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbiden;
 import jakarta.validation.ConstraintViolationException;

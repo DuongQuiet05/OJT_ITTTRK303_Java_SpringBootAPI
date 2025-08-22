@@ -2,11 +2,13 @@ package com.ra.base_spring_boot.repository;
 
 
 import com.ra.base_spring_boot.model.entity.Account;
+import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.enums.RoleName;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -38,4 +40,5 @@ public interface AccountRepo extends JpaRepository<Account,Integer> {
     @Query("SELECT a FROM Account a JOIN a.accountRoles ar WHERE ar.role.roleName = :roleName")
     List<Account> findByRoleName(@Param("roleName") RoleName roleName);
 
+    List<Account> findByStatusAndCreatedAtBefore(AccountStatus status, LocalDateTime time);
 }
