@@ -118,6 +118,34 @@ public class AccountServiceImpl implements AccountService {
 
     }
 
+
+    @Override
+    public ApiResponse<DisplayAccountDTO> updateStatus(Integer id, AccountStatus request, AccountPrincipal principal) {
+        if (Objects.equals(principal.getId(), id)) {
+            throw new HttpBadRequest("Cannot change one's own state");
+        }
+
+        Account acc = accountRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Account not found."));
+
+        boolean isAdmin = acc.getAccountRoles().stream()
+                .anyMatch(ar -> ar.getRole().getRoleName() == RoleName.ROLE_ADMIN);
+
+        if (isAdmin) {
+            throw new HttpBadRequest("Cannot change the status of ADMIN.");
+        }
+
+        if(acc.getStatus() == AccountStatus.ACTIVE && request == AccountStatus.ACTIVE) throw new HttpBadRequest("This account is not locked");
+
+        if(acc.getStatus() == AccountStatus.BLOCKED && request == AccountStatus.BLOCKED) throw new HttpBadRequest("This account is locked");
+
+        acc.setStatus(request);
+        accountRepo.save(acc);
+
+        DisplayAccountDTO dto = toDisplayDTO(acc);
+        return ApiResponse.success(dto, "Status updated successfully.");
+    }
+
     // helper -------------------------------------------------
     private Account buildAccount(CreateAccountRequest request) {
         Account acc = new Account();

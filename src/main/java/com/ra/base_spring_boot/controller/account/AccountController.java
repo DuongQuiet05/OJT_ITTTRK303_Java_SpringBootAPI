@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller.account;
 import com.ra.base_spring_boot.dto.request.account.CreateAccountRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.enums.RoleName;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.AccountService;
@@ -36,6 +37,26 @@ public class AccountController {
             @RequestBody List<String> roleNames
     ) {
         return accountService.changeRole(id, roleNames);
+    }
+
+
+    @Operation(summary = "Lock account (admin)")
+    @PatchMapping("/{id}/lock")
+    public ApiResponse<DisplayAccountDTO> lock(
+            @PathVariable Integer id,
+            @AuthenticationPrincipal AccountPrincipal principal
+    ) {
+        return accountService.updateStatus(id, AccountStatus.BLOCKED, principal);
+    }
+
+
+    @Operation(summary = "Unlock account (admin)")
+    @PatchMapping("/{id}/unlock")
+    public ApiResponse<DisplayAccountDTO> unlock(
+            @PathVariable Integer id,
+            @AuthenticationPrincipal AccountPrincipal principal
+    ) {
+        return accountService.updateStatus(id, AccountStatus.ACTIVE, principal);
     }
 
 }
