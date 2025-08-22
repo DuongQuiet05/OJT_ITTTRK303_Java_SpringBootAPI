@@ -1,6 +1,6 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.constants.RoleName;
+import com.ra.base_spring_boot.model.enums.RoleName;
 import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
 import jakarta.persistence.*;
 import lombok.*;

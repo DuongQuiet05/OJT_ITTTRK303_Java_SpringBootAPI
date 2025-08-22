@@ -1,8 +1,8 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.PaymentProviderStatus;
-import com.ra.base_spring_boot.model.constants.ProviderType;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.PaymentProviderStatus;
+import com.ra.base_spring_boot.model.enums.ProviderType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

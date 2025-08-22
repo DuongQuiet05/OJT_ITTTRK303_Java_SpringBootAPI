@@ -1,7 +1,8 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.BaseObject;
 import com.ra.base_spring_boot.model.entity.weeks.BusStation;
+import com.ra.base_spring_boot.model.enums.BusStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -10,7 +11,6 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -42,6 +42,10 @@ public class Bus extends BaseObject {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BusStatus status;
 
     @ManyToOne(optional = false)
     @JoinColumn(name = "company_id", nullable = false,

@@ -1,8 +1,8 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.SeatStatus;
-import com.ra.base_spring_boot.model.constants.SeatType;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.SeatStatus;
+import com.ra.base_spring_boot.model.enums.SeatType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -23,11 +23,6 @@ import java.util.Set;
 )
 @Getter @Setter @NoArgsConstructor
 public class Seat extends BaseObject {
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "bus_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_seat_bus"))
-    private Bus bus;
 
     @Column(name = "seat_number_name", nullable = false, length = 20)
     private String seatNumberName;
@@ -50,6 +45,11 @@ public class Seat extends BaseObject {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "bus_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_seat_bus"))
+    private Bus bus;
 
     @OneToMany(mappedBy = "seat", orphanRemoval = false)
     private Set<Ticket> tickets = new HashSet<>();

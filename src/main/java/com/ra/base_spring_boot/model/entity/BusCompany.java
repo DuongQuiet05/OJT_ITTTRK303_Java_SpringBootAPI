@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -35,6 +36,10 @@ public class BusCompany extends BaseObject {
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BusCompanyStatus status;
 
     @UpdateTimestamp
     @Column(name = "updated_at")

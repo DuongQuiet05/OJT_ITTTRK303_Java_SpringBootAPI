@@ -1,7 +1,8 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.BaseObject;
 import com.ra.base_spring_boot.model.entity.weeks.BusStation;
+import com.ra.base_spring_boot.model.enums.StationStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -22,7 +23,7 @@ import java.util.Set;
 @NoArgsConstructor
 public class Station extends BaseObject {
 
-    @Column(name = "name", nullable = false, length = 255)
+    @Column(name = "name", nullable = false, length = 255, unique = true)
     private String name;
 
     @Lob
@@ -47,6 +48,11 @@ public class Station extends BaseObject {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StationStatus status;
+
 
     @OneToMany(mappedBy = "departureStation")
     private Set<Route> departures = new HashSet<>();

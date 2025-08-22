@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.RouteStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -25,16 +26,6 @@ import java.util.Set;
 @NoArgsConstructor
 public class Route extends BaseObject {
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "departure_station_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_route_departure_station"))
-    private Station departureStation;
-
-    @ManyToOne( optional = false)
-    @JoinColumn(name = "arrival_station_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_route_arrival_station"))
-    private Station arrivalStation;
-
     @Column(name = "price", nullable = false)
     private Double price;
 
@@ -52,6 +43,20 @@ public class Route extends BaseObject {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private RouteStatus status;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "departure_station_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_route_departure_station"))
+    private Station departureStation;
+
+    @ManyToOne( optional = false)
+    @JoinColumn(name = "arrival_station_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_route_arrival_station"))
+    private Station arrivalStation;
 
     @OneToMany(mappedBy = "route", orphanRemoval = false)
     private Set<Schedule> schedules = new HashSet<>();

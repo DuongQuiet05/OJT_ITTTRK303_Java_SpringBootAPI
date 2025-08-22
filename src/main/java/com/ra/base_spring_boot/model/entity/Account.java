@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.AccountStatus;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -18,7 +18,9 @@ import java.util.Set;
 @Table(
         name = "account"
 )
-@Getter @Setter @NoArgsConstructor
+@Getter
+@Setter
+@NoArgsConstructor
 public class Account extends BaseObject {
 
     @Column(name = "first_name", nullable = false, length = 100)
@@ -54,6 +56,10 @@ public class Account extends BaseObject {
     @OneToMany(mappedBy = "account")
     private Set<Payment> payments = new HashSet<>();
 
-    @OneToMany(mappedBy = "account")
+    @OneToMany(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<AccountRole> accountRoles = new HashSet<>();
+
+//    @OneToOne(mappedBy = "account", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+//    private AccountBusCompany accountBusCompany;
+
 }

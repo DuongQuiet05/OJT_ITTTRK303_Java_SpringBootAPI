@@ -1,8 +1,9 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.SeatType;
-import com.ra.base_spring_boot.model.constants.TicketStatus;
+
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.SeatType;
+import com.ra.base_spring_boot.model.enums.TicketStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -26,15 +27,6 @@ import java.util.Set;
 @NoArgsConstructor
 public class Ticket extends BaseObject {
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "schedule_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_ticket_schedule"))
-    private Schedule schedule;
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "seat_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_ticket_seat"))
-    private Seat seat;
 
 
     @Column(name = "departure_time", nullable = false)
@@ -42,7 +34,6 @@ public class Ticket extends BaseObject {
 
     @Column(name = "arrival_time", nullable = false)
     private LocalDateTime arrivalTime;
-
 
     @Enumerated(EnumType.STRING)
     @Column(name = "seat_type", nullable = false)
@@ -66,5 +57,23 @@ public class Ticket extends BaseObject {
 
     @OneToMany(mappedBy = "ticket", orphanRemoval = false)
     private Set<Payment> payments = new HashSet<>();
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "schedule_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_ticket_schedule"))
+    private Schedule schedule;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "seat_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_ticket_seat"))
+    private Seat seat;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "account_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_ticket_account"))
+    private Account account;
+
+    @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
+    private TicketCancellation cancellation;
 
 }

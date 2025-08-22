@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.BusReviewStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -36,6 +37,9 @@ public class BusReview extends BaseObject {
     @Column(name = "rating", nullable = false)
     private Integer rating;    // 1–5 (validate ở DTO/service)
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BusReviewStatus status;
 
     @Lob
     @Column(name = "review")

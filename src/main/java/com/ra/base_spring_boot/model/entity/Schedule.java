@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
-import com.ra.base_spring_boot.model.base.BaseObject;
-import com.ra.base_spring_boot.model.constants.ScheduleStatus;
+import com.ra.base_spring_boot.model.BaseObject;
+import com.ra.base_spring_boot.model.enums.ScheduleStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -29,16 +29,6 @@ import java.util.Set;
 @NoArgsConstructor
 public class Schedule extends BaseObject {
 
-    @ManyToOne( optional = false)
-    @JoinColumn(name = "route_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_schedule_route"))
-    private Route route;
-
-    @ManyToOne( optional = false)
-    @JoinColumn(name = "bus_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_schedule_bus"))
-    private Bus bus;
-
     @Column(name = "departure_time", nullable = false)
     private LocalDateTime departureTime;
 
@@ -62,6 +52,17 @@ public class Schedule extends BaseObject {
     @UpdateTimestamp
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+
+    @ManyToOne( optional = false)
+    @JoinColumn(name = "route_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_schedule_route"))
+    private Route route;
+
+    @ManyToOne( optional = false)
+    @JoinColumn(name = "bus_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_schedule_bus"))
+    private Bus bus;
 
     @OneToMany(mappedBy = "schedule", orphanRemoval = false)
     private Set<Ticket> tickets = new HashSet<>();

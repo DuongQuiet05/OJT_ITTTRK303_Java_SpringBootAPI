@@ -1,5 +1,0 @@
-package com.ra.base_spring_boot.model.constants;
-
-public enum ProviderType {
-    CARD, E_WALLET, BANK_TRANSFER, QR_CODE
-}
