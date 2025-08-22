@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.services;
+package com.ra.base_spring_boot.services.auth;
 
 import com.ra.base_spring_boot.model.entity.Account;
 

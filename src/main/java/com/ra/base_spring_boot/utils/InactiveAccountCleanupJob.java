@@ -2,8 +2,8 @@ package com.ra.base_spring_boot.utils;
 
 import com.ra.base_spring_boot.model.entity.Account;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
-import com.ra.base_spring_boot.repository.AccountRepo;
-import com.ra.base_spring_boot.repository.ActivationTokenRepo;
+import com.ra.base_spring_boot.repository.account.AccountRepo;
+import com.ra.base_spring_boot.repository.account.ActivationTokenRepo;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;

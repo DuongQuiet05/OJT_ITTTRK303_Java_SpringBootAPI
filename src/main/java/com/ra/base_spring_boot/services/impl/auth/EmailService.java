@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.services.impl;
+package com.ra.base_spring_boot.services.impl.auth;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;

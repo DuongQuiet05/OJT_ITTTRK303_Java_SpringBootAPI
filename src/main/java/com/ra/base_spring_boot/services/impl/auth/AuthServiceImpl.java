@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.services.impl;
+package com.ra.base_spring_boot.services.impl.auth;
 
 
 import com.ra.base_spring_boot.dto.request.auth.LoginRequest;
@@ -9,19 +9,17 @@ import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbiden;
 import com.ra.base_spring_boot.model.entity.Account;
 import com.ra.base_spring_boot.model.entity.Role;
-import com.ra.base_spring_boot.model.entity.auth.AccountActivationToken;
 import com.ra.base_spring_boot.model.entity.auth.BlacklistToken;
 import com.ra.base_spring_boot.model.entity.auth.ResetPasswordToken;
 import com.ra.base_spring_boot.model.entity.ids.AccountRoleId;
 import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.enums.RoleName;
-import com.ra.base_spring_boot.repository.*;
+import com.ra.base_spring_boot.repository.account.*;
 import com.ra.base_spring_boot.security.jwt.JwtTokenProvider;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
-import com.ra.base_spring_boot.services.AccountActivationService;
-import com.ra.base_spring_boot.services.AuthService;
-import com.ra.base_spring_boot.utils.OtpUtil;
+import com.ra.base_spring_boot.services.auth.AccountActivationService;
+import com.ra.base_spring_boot.services.auth.AuthService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;

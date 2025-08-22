@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.repository;
+package com.ra.base_spring_boot.repository.account;
 
 
 import com.ra.base_spring_boot.model.entity.ids.AccountRoleId;

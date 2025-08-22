@@ -106,18 +106,19 @@ public class GlobalExceptionHandler {
 
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
-    public ResponseEntity<ApiResponse<Object>> handleEnumError(HttpMessageNotReadableException ex) {
+    public ResponseEntity<ApiResponse<Object>> handleJsonError(HttpMessageNotReadableException ex) {
         ApiResponse<Object> res = new ApiResponse<>();
         res.setSuccess(false);
-        res.setMessage("Invalid value");
+        res.setMessage("Invalid request body");
         res.setErrors(List.of(Map.of(
-                "message", "Invalid enum value"
+                "message", "Malformed JSON or type mismatch"
         )));
         res.setTimestamp(LocalDateTime.now());
         res.setData(null);
 
         return ResponseEntity.badRequest().body(res);
     }
+
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiResponse<Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {

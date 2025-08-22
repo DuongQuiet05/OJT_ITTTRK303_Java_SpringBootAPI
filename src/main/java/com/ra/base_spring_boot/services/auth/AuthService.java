@@ -1,11 +1,10 @@
-package com.ra.base_spring_boot.services;
+package com.ra.base_spring_boot.services.auth;
 
 
 import com.ra.base_spring_boot.dto.request.auth.LoginRequest;
 import com.ra.base_spring_boot.dto.request.auth.RegisterRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
-import com.ra.base_spring_boot.model.entity.Account;
 
 import java.util.Map;
 

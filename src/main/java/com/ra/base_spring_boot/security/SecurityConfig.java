@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.security;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ra.base_spring_boot.model.enums.RoleName;
-import com.ra.base_spring_boot.repository.BlacklistTokenRepo;
+import com.ra.base_spring_boot.repository.account.BlacklistTokenRepo;
 import com.ra.base_spring_boot.security.jwt.JwtAuthFilter;
 import com.ra.base_spring_boot.security.jwt.JwtTokenProvider;
 import com.ra.base_spring_boot.security.mes.CustomAccessDeniedHandler;
@@ -44,6 +44,8 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger-ui/**"
                         ).permitAll()
+                        //account
+                        .requestMatchers("/api/accounts/**").hasAuthority(RoleName.ROLE_ADMIN.name())
                         .anyRequest().authenticated()
                 )
 

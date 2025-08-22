@@ -3,7 +3,7 @@ package com.ra.base_spring_boot.security.jwt;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.exception.TokenRevokedException;
-import com.ra.base_spring_boot.repository.BlacklistTokenRepo;
+import com.ra.base_spring_boot.repository.account.BlacklistTokenRepo;
 import com.ra.base_spring_boot.security.principle.CustomAccountDetailsService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

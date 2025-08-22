@@ -1,12 +1,12 @@
-package com.ra.base_spring_boot.services.impl;
+package com.ra.base_spring_boot.services.impl.auth;
 
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.Account;
 import com.ra.base_spring_boot.model.entity.auth.AccountActivationToken;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
-import com.ra.base_spring_boot.repository.AccountRepo;
-import com.ra.base_spring_boot.repository.ActivationTokenRepo;
-import com.ra.base_spring_boot.services.AccountActivationService;
+import com.ra.base_spring_boot.repository.account.AccountRepo;
+import com.ra.base_spring_boot.repository.account.ActivationTokenRepo;
+import com.ra.base_spring_boot.services.auth.AccountActivationService;
 import com.ra.base_spring_boot.utils.OtpUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
