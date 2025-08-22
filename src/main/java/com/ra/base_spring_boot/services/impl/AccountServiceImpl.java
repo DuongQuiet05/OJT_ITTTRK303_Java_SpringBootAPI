@@ -4,6 +4,7 @@ import com.ra.base_spring_boot.dto.request.account.CreateAccountRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
+import com.ra.base_spring_boot.exception.HttpForbiden;
 import com.ra.base_spring_boot.model.entity.Account;
 import com.ra.base_spring_boot.model.entity.Role;
 import com.ra.base_spring_boot.model.entity.ids.AccountRoleId;
@@ -11,6 +12,7 @@ import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.enums.RoleName;
 import com.ra.base_spring_boot.repository.account.AccountRepo;
+import com.ra.base_spring_boot.repository.account.AccountRoleRepo;
 import com.ra.base_spring_boot.repository.account.RoleRepo;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.AccountService;
@@ -20,9 +22,7 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.NoSuchElementException;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -31,6 +31,7 @@ public class AccountServiceImpl implements AccountService {
     private final AccountRepo accountRepo;
     private final PasswordEncoder passwordEncoder;
     private final RoleRepo roleRepo;
+    private final AccountRoleRepo accountRoleRepo;
 
     @Override
     @Transactional
@@ -42,6 +43,79 @@ public class AccountServiceImpl implements AccountService {
         accountRepo.save(acc);
 
         return ApiResponse.success(toDisplayDTO(acc), "Account created successfully.");
+    }
+
+
+    @Override
+    @Transactional
+    public ApiResponse<DisplayAccountDTO> changeRole(Integer id, List<String> roleNames) {
+        Account accountChangeRole = accountRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Account not found."));
+
+        boolean isTargetAdmin = accountChangeRole.getAccountRoles().stream()
+                .anyMatch(ar -> ar.getRole().getRoleName() == RoleName.ROLE_ADMIN);
+        if (isTargetAdmin) {
+            throw new HttpForbiden("You do not have the authority to change the Admin's information!");
+        }
+
+        if (roleNames == null || roleNames.isEmpty()) {
+            throw new HttpBadRequest("Please select at least one role");
+        }
+
+        Set<RoleName> allowed = Set.of(RoleName.ROLE_USER, RoleName.ROLE_MODERATOR);
+        Set<Role> newRoles = new HashSet<>();
+
+        for (String rn : roleNames) {
+            RoleName roleName;
+            try {
+                roleName = RoleName.valueOf(rn);
+            } catch (IllegalArgumentException e) {
+                throw new HttpBadRequest("Invalid role: " + rn +
+                        ". Allowed: " + allowed);
+            }
+
+            if (roleName == RoleName.ROLE_ADMIN) {
+                throw new HttpBadRequest("You cannot assign admin role");
+            }
+            if (!allowed.contains(roleName)) {
+                throw new HttpBadRequest("Role not allowed: " + rn);
+            }
+
+            Role roleEntity = roleRepo.findByRoleName(roleName)
+                    .orElseThrow(() -> new NoSuchElementException("Role not found in DB: " + roleName));
+            newRoles.add(roleEntity);
+        }
+
+
+        accountChangeRole.getAccountRoles().clear();
+
+        for (Role role : newRoles) {
+            AccountRole ar = new AccountRole();
+            ar.setAccount(accountChangeRole);
+            ar.setRole(role);
+            ar.setId(new AccountRoleId(id, role.getId()));
+            accountChangeRole.getAccountRoles().add(ar);
+        }
+
+        accountRepo.save(accountChangeRole);
+
+
+        List<String> roleNamesRes = newRoles.stream()
+                .map(r -> r.getRoleName().name())
+                .toList();
+
+        return ApiResponse.success(
+                new DisplayAccountDTO(
+                        accountChangeRole.getId(),
+                        accountChangeRole.getFirstName() + " " + accountChangeRole.getLastName(),
+                        accountChangeRole.getEmail(),
+                        accountChangeRole.getPhone(),
+                        accountChangeRole.getStatus(),
+                        roleNamesRes
+                ),
+                "Successfully changed permissions."
+        );
+
     }
 
     // helper -------------------------------------------------
@@ -102,7 +176,10 @@ public class AccountServiceImpl implements AccountService {
             throw new HttpBadRequest("Phone number already exists");
         }
 
-        List<String> roles = request.getRole();
+        validateRoles(request.getRole());
+    }
+
+    private void validateRoles (List<String> roles ){
         if (roles == null || roles.isEmpty()) {
             throw new HttpBadRequest("Please select at least one role");
         }
