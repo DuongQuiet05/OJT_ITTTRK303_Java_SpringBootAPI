@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.cloudinary.CloudinaryService;
 import com.ra.base_spring_boot.dto.request.CreateStationRequest;
+import com.ra.base_spring_boot.dto.request.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
@@ -9,6 +10,7 @@ import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.repository.station.StationRepo;
 import com.ra.base_spring_boot.services.StationService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -54,6 +56,36 @@ public class StationServiceImpl implements StationService {
         );
     }
 
+
+    @Transactional
+    @Override
+    public ApiResponse<StationResponseDTO> updateStation(Integer id, UpdateStationRequest dto) {
+        Station station = stationRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Station not found"));
+
+        if (stationRepo.existsByNameAndIdNot(dto.getName(), id)) {
+            throw new HttpBadRequest("The bus station name already exists!");
+        }
+
+        // Upload nếu có file mới; không có thì giữ nguyên
+        String newImg = null, newWallpaper = null;
+        if (dto.getFile() != null && !dto.getFile().isEmpty()) {
+            newImg = uploadImage(dto.getFile());
+        }
+        if (dto.getWallPaperFile() != null && !dto.getWallPaperFile().isEmpty()) {
+            newWallpaper = uploadImage(dto.getWallPaperFile());
+        }
+
+        station.setName(dto.getName());
+        station.setDescriptions(dto.getDescriptions());
+        station.setLocation(dto.getLocation());
+        if (newImg != null) station.setImage(newImg);
+        if (newWallpaper != null) station.setWallpaper(newWallpaper);
+        station.setUpdatedAt(LocalDateTime.now());
+
+        Station saved = stationRepo.save(station);
+        return ApiResponse.success(mapToDto(saved), "Update station successfully");
+    }
     // helper--------------------
     private String uploadImage(MultipartFile file) {
         if (file == null || file.isEmpty()) throw new HttpBadRequest("File cannot be empty!");

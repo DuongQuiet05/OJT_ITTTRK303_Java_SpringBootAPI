@@ -10,5 +10,5 @@ public interface StationRepo extends JpaRepository<Station,Integer> {
 
     boolean existsByName(String name);
 
-    Optional<Station> findByName(String name);
+    boolean existsByNameAndIdNot( String name, Integer id);
 }

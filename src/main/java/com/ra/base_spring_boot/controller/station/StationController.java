@@ -1,8 +1,10 @@
 package com.ra.base_spring_boot.controller.station;
 
 import com.ra.base_spring_boot.dto.request.CreateStationRequest;
+import com.ra.base_spring_boot.dto.request.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
+import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.services.StationService;
 import io.swagger.v3.oas.annotations.Operation;
 import jakarta.validation.Valid;
@@ -20,7 +22,7 @@ public class StationController {
     private final StationService stationService;
 
     @Operation(summary = "Create new station")
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, path = "/create")
     public ResponseEntity<ApiResponse<StationResponseDTO>> createStation(
             @RequestPart("name") String name,
             @RequestPart("descriptions") String descriptions,
@@ -38,6 +40,29 @@ public class StationController {
 
         ApiResponse<StationResponseDTO> res = stationService.createStation(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
+    }
+
+
+    @Operation(summary = "Update station info")
+    @PutMapping(value = "/update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<StationResponseDTO>> updateStation(
+            @PathVariable Integer id,
+            @RequestPart("name") String name,
+            @RequestPart(value = "descriptions", required = false) String descriptions,
+            @RequestPart(value = "location", required = false) String location,
+            @RequestPart(value = "file", required = false) MultipartFile file,
+            @RequestPart(value = "wallPaperFile", required = false) MultipartFile wallPaperFile
+    ) {
+        UpdateStationRequest dto = UpdateStationRequest.builder()
+                .name(name)
+                .descriptions(descriptions)
+                .location(location)
+                .file(file)
+                .wallPaperFile(wallPaperFile)
+                .build();
+
+        ApiResponse<StationResponseDTO> res = stationService.updateStation(id, dto);
+        return ResponseEntity.ok(res);
     }
 
 
