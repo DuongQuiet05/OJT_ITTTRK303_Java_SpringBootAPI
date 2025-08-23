@@ -4,9 +4,7 @@ import com.ra.base_spring_boot.model.BaseObject;
 import com.ra.base_spring_boot.model.entity.weeks.BusStation;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -21,6 +19,8 @@ import java.util.Set;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Station extends BaseObject {
 
     @Column(name = "name", nullable = false, length = 255, unique = true)

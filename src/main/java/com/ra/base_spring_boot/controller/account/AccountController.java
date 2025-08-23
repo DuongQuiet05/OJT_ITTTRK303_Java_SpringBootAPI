@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller.account;
 import com.ra.base_spring_boot.dto.request.account.CreateAccountRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.enums.RoleName;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
@@ -21,8 +22,20 @@ import java.util.List;
 public class AccountController {
     private final AccountService accountService;
 
+    @Operation(summary = "Lấy danh sách tài khoản (phân trang)")
+    @GetMapping
+    public ApiResponse<PaginationResponse<DisplayAccountDTO>> listUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort,
+            @RequestParam(required = false) String keyword
+    ) {
+        return accountService.listUsers(page, size, sort, keyword);
+    }
+
+
     @Operation(summary = "Create new account (admin)")
-    @PostMapping
+    @PostMapping("/create")
     public ApiResponse<DisplayAccountDTO> createAccount(
             @Valid @RequestBody CreateAccountRequest request
     ) {

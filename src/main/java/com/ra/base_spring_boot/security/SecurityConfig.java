@@ -46,6 +46,10 @@ public class SecurityConfig {
                         ).permitAll()
                         //account
                         .requestMatchers("/api/accounts/**").hasAuthority(RoleName.ROLE_ADMIN.name())
+
+                        //station
+                        .requestMatchers("/api/stations/create").hasAuthority(RoleName.ROLE_ADMIN.name())
+
                         .anyRequest().authenticated()
                 )
 
