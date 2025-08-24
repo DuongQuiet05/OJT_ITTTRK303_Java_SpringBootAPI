@@ -1,13 +1,13 @@
-package com.ra.base_spring_boot.services.impl;
+package com.ra.base_spring_boot.services.impl.bus;
 
 import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.company.BusCompanyResponse;
+import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.BusCompany;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
-import com.ra.base_spring_boot.repository.company.BusCompanyRepo;
+import com.ra.base_spring_boot.repository.bus.BusCompanyRepo;
 import com.ra.base_spring_boot.services.BusCompanyService;
 import com.ra.base_spring_boot.validate.ValidImage;
 import jakarta.transaction.Transactional;
@@ -24,7 +24,7 @@ public class BusCompanyServiceImpl implements BusCompanyService {
     private final ValidImage validImage;
 
     @Override
-    public ApiResponse<BusCompanyResponse> createBusCompany(CreateBusCompanyRequest req) {
+    public ApiResponse<BusCompanyResponseDTO> createBusCompany(CreateBusCompanyRequest req) {
         if(busCompanyRepo.existsByCompanyName(req.getCompanyName())) throw new HttpBadRequest("Company name already exists!");
 
         BusCompany busCompany = buildBusCompany(req);
@@ -35,7 +35,7 @@ public class BusCompanyServiceImpl implements BusCompanyService {
 
     @Transactional
     @Override
-    public ApiResponse<BusCompanyResponse> updateBusCompany(Integer id, UpdateBusCompanyRequest req) {
+    public ApiResponse<BusCompanyResponseDTO> updateBusCompany(Integer id, UpdateBusCompanyRequest req) {
         BusCompany entity = busCompanyRepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Bus company not found"));
 
@@ -76,8 +76,8 @@ public class BusCompanyServiceImpl implements BusCompanyService {
                 .build();
     }
 
-    private BusCompanyResponse mapToResp(BusCompany entity) {
-        return BusCompanyResponse.builder()
+    private BusCompanyResponseDTO mapToResp(BusCompany entity) {
+        return BusCompanyResponseDTO.builder()
                 .id(entity.getId())
                 .companyName(entity.getCompanyName())
                 .image(entity.getImage())

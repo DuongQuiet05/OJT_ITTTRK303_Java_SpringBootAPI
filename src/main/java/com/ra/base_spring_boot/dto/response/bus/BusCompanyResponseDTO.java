@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.dto.response.company;
+package com.ra.base_spring_boot.dto.response.bus;
 
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import lombok.AllArgsConstructor;
@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class BusCompanyResponse {
+public class BusCompanyResponseDTO {
     private Integer id;
     private String companyName;
     private String image;

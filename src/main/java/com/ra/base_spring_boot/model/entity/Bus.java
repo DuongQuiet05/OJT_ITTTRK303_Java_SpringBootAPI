@@ -15,7 +15,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 @Entity
-@Table(name = "bus")
+@Table(name = "bus",  uniqueConstraints = {
+        @UniqueConstraint(name = "uk_bus_company_name", columnNames = {"company_id", "name"}),
+        @UniqueConstraint(name = "uk_bus_license_plate", columnNames = {"license_plate"})
+})
 @Getter
 @Setter
 @NoArgsConstructor

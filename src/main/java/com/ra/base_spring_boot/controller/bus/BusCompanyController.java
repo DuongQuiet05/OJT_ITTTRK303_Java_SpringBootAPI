@@ -1,11 +1,12 @@
-package com.ra.base_spring_boot.controller.company;
+package com.ra.base_spring_boot.controller.bus;
 
 import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.company.BusCompanyResponse;
+import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
 import com.ra.base_spring_boot.services.BusCompanyService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -16,12 +17,13 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/bus-companies")
 @RequiredArgsConstructor
+@Tag(name = "Bus Company (admin)")
 public class BusCompanyController {
     private final BusCompanyService busCompanyService;
 
     @Operation(summary = "Create new bus company")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, value = "/create")
-    public ResponseEntity<ApiResponse<BusCompanyResponse>> createBusCompany(
+    public ResponseEntity<ApiResponse<BusCompanyResponseDTO>> createBusCompany(
             @RequestPart("companyName") String companyName,
             @RequestPart("descriptions") String descriptions,
             @RequestPart(value = "image") MultipartFile image
@@ -31,14 +33,14 @@ public class BusCompanyController {
         req.setDescriptions(descriptions);
         req.setImage(image);
 
-        ApiResponse<BusCompanyResponse> res = busCompanyService.createBusCompany(req);
+        ApiResponse<BusCompanyResponseDTO> res = busCompanyService.createBusCompany(req);
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
 
 
     @Operation(summary = "Update bus company")
     @PutMapping(value = "update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ApiResponse<BusCompanyResponse>> updateBusCompany(
+    public ResponseEntity<ApiResponse<BusCompanyResponseDTO>> updateBusCompany(
             @PathVariable Integer id,
             @RequestPart(value = "companyName") String companyName,
             @RequestPart(value = "descriptions", required = false) String descriptions,
@@ -50,7 +52,7 @@ public class BusCompanyController {
                 .image(image)
                 .build();
 
-        ApiResponse<BusCompanyResponse> res = busCompanyService.updateBusCompany(id, req);
+        ApiResponse<BusCompanyResponseDTO> res = busCompanyService.updateBusCompany(id, req);
         return ResponseEntity.ok(res);
     }
 

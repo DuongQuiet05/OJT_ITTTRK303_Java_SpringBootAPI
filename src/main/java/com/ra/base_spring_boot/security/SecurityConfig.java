@@ -39,7 +39,10 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
-                                "/api/auth/**",
+                                "/api/auth/register",
+                                "/api/auth/login",
+                                "/api/auth/forgot-password",
+                                "/api/auth/reset-password", // đăng xuất, kích hoạt tài khoản cần đăng nhập
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**"
@@ -49,7 +52,8 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/api/accounts/**",
                                 "/api/stations/**",
-                                "/api/bus-companies/**"
+                                "/api/bus-companies/**",
+                                "/api/buses/**"
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
 

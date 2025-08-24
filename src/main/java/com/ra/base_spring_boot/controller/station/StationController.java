@@ -8,6 +8,7 @@ import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.services.StationService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/stations")
 @RequiredArgsConstructor
+@Tag(name = "Station (admin)")
 public class StationController {
     private final StationService stationService;
 
