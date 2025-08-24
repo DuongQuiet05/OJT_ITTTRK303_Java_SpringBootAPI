@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
+
 public interface RouteRepo extends JpaRepository<Route, Integer> {
 
     @EntityGraph(attributePaths = {"departureStation", "arrivalStation"})
@@ -35,4 +37,11 @@ public interface RouteRepo extends JpaRepository<Route, Integer> {
     Page<Route> searchByStationAndStatus(@Param("kw") String keyword,
                                          @Param("status") RouteStatus status,
                                          Pageable pageable);
+
+    @EntityGraph(attributePaths = {"departureStation", "arrivalStation"})
+    @Query("SELECT r FROM Route r WHERE r.id = :id")
+    Optional<Route> findByIdWithStations(@Param("id") Integer id);
+
+
+    boolean existsByDepartureStationIdAndArrivalStationId(Integer departureId, Integer arrivalId);
 }

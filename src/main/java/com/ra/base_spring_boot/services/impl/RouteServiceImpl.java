@@ -20,6 +20,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 
 @Service
 @RequiredArgsConstructor
@@ -80,6 +81,20 @@ public class RouteServiceImpl implements RouteService {
 
         return ApiResponse.success(result, "Route list");
     }
+
+    @Override
+    public ApiResponse<RouteResponseDTO> getRouteById(Integer id) {
+        Route r = routeRepo.findByIdWithStations(id)
+                .orElseThrow(() -> new NoSuchElementException("Route not found"));
+
+        if (!isAdmin() && r.getStatus() != RouteStatus.ENABLED) {
+            throw new NoSuchElementException("Route not found");
+        }
+
+        return ApiResponse.success(mapToResp(r), "Route detail");
+    }
+
+    //helper-----------------------------------------
 
     private RouteResponseDTO mapToResp(Route r) {
         return RouteResponseDTO.builder()

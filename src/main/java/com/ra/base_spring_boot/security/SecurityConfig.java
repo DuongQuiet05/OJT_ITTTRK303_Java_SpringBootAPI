@@ -61,6 +61,7 @@ public class SecurityConfig {
 
                                 //route
                                 "api/routes",
+                                "api/routes/detail/**",
 
                                 // swagger
                                 "/v3/api-docs/**",

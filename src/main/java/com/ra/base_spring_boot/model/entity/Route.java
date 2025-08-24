@@ -27,7 +27,7 @@ import java.util.Set;
 public class Route extends BaseObject {
 
     @Column(name = "price", nullable = false)
-    private Double price;
+    private Double price; // giá ở đây là giá niêm yết cho lộ tuyến còn giá ghế là giá nhà xe quy định
 
 
     @Column(name = "duration", nullable = false)

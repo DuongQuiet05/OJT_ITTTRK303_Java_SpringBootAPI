@@ -9,4 +9,6 @@ public interface RouteService {
     ApiResponse<PaginationResponse<RouteResponseDTO>> listRoutes(
             int page, int size, String sort, String keyword, RouteStatus status
     );
+
+    ApiResponse<RouteResponseDTO> getRouteById(Integer id);
 }
