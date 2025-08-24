@@ -88,7 +88,10 @@ public class SecurityConfig {
                                 //banner
                                 "/api/banners/create",
                                 "/api/banners/update/**",
-                                "api/banners/delete/**"
+                                "api/banners/delete/**",
+
+                                //route
+                                "api/routes/create"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 

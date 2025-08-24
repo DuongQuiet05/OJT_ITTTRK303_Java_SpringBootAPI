@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.services;
 
+import com.ra.base_spring_boot.dto.request.route.CreateRouteRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
@@ -11,4 +12,5 @@ public interface RouteService {
     );
 
     ApiResponse<RouteResponseDTO> getRouteById(Integer id);
+    ApiResponse<RouteResponseDTO> createRoute(CreateRouteRequest req);
 }

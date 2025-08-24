@@ -1,15 +1,23 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.request.route.CreateRouteRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
+import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.Route;
+import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.model.enums.RouteStatus;
+import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.repository.route.RouteRepo;
+import com.ra.base_spring_boot.repository.station.StationRepo;
 import com.ra.base_spring_boot.services.RouteService;
 import com.ra.base_spring_boot.validate.ValidDisplayList;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +36,7 @@ public class RouteServiceImpl implements RouteService {
 
     private final RouteRepo routeRepo;
     private final ValidDisplayList validDisplayList;
+    private final StationRepo stationRepo;
 
     @Override
     public ApiResponse<PaginationResponse<RouteResponseDTO>> listRoutes(
@@ -93,6 +102,47 @@ public class RouteServiceImpl implements RouteService {
 
         return ApiResponse.success(mapToResp(r), "Route detail");
     }
+
+
+    @Transactional
+    @Override
+    public ApiResponse<RouteResponseDTO> createRoute(CreateRouteRequest req) {
+
+        if (req.getDepartureStationId().equals(req.getArrivalStationId())) {
+            throw new HttpBadRequest("Departure and arrival must be different stations");
+        }
+
+        Station dep = stationRepo.findById(req.getDepartureStationId())
+                .orElseThrow(() -> new NoSuchElementException("Departure station not found"));
+        Station arr = stationRepo.findById(req.getArrivalStationId())
+                .orElseThrow(() -> new NoSuchElementException("Arrival station not found"));
+
+         if (dep.getStatus() != StationStatus.ENABLED || arr.getStatus() != StationStatus.ENABLED) {
+             throw new HttpBadRequest("Both stations must be ENABLED");
+         }
+
+        // không trùng tuyến cùng chiều (ngược chiều thì OK)
+        if (routeRepo.existsByDepartureStationIdAndArrivalStationId(dep.getId(), arr.getId())) {
+            throw new HttpBadRequest("Route already exists for this direction");
+        }
+
+        Route route = new Route();
+        route.setDepartureStation(dep);
+        route.setArrivalStation(arr);
+        route.setPrice(req.getPrice());
+        route.setDuration(req.getDuration());
+        route.setDistance(req.getDistance());
+        route.setStatus(RouteStatus.ENABLED);
+
+        try {
+            Route saved = routeRepo.save(route);
+            return ApiResponse.success(mapToResp(saved), "Route created successfully");
+        } catch (DataIntegrityViolationException e) {
+            // phòng race: 2 request song song vượt qua check exists
+            throw new HttpBadRequest("Route already exists for this direction");
+        }
+    }
+
 
     //helper-----------------------------------------
 

@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.controller.route;
 
+import com.ra.base_spring_boot.dto.request.route.CreateRouteRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
@@ -7,7 +8,10 @@ import com.ra.base_spring_boot.model.enums.RouteStatus;
 import com.ra.base_spring_boot.services.RouteService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -35,5 +39,14 @@ public class RouteController {
     @GetMapping("/detail/{id}")
     public ApiResponse<RouteResponseDTO> getRouteById(@PathVariable Integer id) {
         return routeService.getRouteById(id);
+    }
+
+    @Operation(summary = "Create new route (admin)")
+    @PostMapping("/create")
+    public ResponseEntity<ApiResponse<RouteResponseDTO>> createRoute(
+            @Valid @RequestBody CreateRouteRequest req
+    ) {
+        ApiResponse<RouteResponseDTO> res = routeService.createRoute(req);
+        return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
 }
