@@ -4,10 +4,12 @@ import com.ra.base_spring_boot.cloudinary.CloudinaryService;
 import com.ra.base_spring_boot.dto.request.station.CreateStationRequest;
 import com.ra.base_spring_boot.dto.request.station.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
+import com.ra.base_spring_boot.model.entity.BusCompany;
 import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import com.ra.base_spring_boot.model.enums.StationStatus;
@@ -154,6 +156,19 @@ public class StationServiceImpl implements StationService {
 
         return ApiResponse.success(result, "Station list");
     }
+
+    @Override
+    public ApiResponse<StationResponseDTO> getStationById(Integer id) {
+        Station s = stationRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Station not found"));
+
+        if (!isAdmin() && s.getStatus() != StationStatus.ENABLED) {
+            throw new NoSuchElementException("Station not found");
+        }
+
+        return ApiResponse.success(mapToDto(s), "Station detail");
+    }
+
 
 
     // helper--------------------

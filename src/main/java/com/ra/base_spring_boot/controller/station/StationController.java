@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller.station;
 import com.ra.base_spring_boot.dto.request.station.CreateStationRequest;
 import com.ra.base_spring_boot.dto.request.station.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.model.enums.StationStatus;
@@ -79,6 +80,12 @@ public class StationController {
             @RequestParam(required = false, defaultValue = "ENABLED") StationStatus status
     ) {
         return stationService.listStations(page, size, sort, keyword, status);
+    }
+
+    @Operation(summary = "Detail station")
+    @GetMapping("/detail/{id}")
+    public ApiResponse<StationResponseDTO> getStationById(@PathVariable Integer id) {
+        return stationService.getStationById(id);
     }
 
 

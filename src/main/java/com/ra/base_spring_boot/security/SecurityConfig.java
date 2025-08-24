@@ -54,6 +54,7 @@ public class SecurityConfig {
 
                                 //station
                                 "/api/stations",
+                                "api/stations/detail/**",
 
                                 //banner
                                 "api/banners",
