@@ -1,0 +1,12 @@
+package com.ra.base_spring_boot.services;
+
+import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
+import com.ra.base_spring_boot.model.enums.RouteStatus;
+
+public interface RouteService {
+    ApiResponse<PaginationResponse<RouteResponseDTO>> listRoutes(
+            int page, int size, String sort, String keyword, RouteStatus status
+    );
+}
