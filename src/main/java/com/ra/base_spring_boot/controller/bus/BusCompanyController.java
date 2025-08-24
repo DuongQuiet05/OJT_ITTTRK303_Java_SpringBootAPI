@@ -4,6 +4,8 @@ import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import com.ra.base_spring_boot.services.BusCompanyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -54,6 +56,19 @@ public class BusCompanyController {
 
         ApiResponse<BusCompanyResponseDTO> res = busCompanyService.updateBusCompany(id, req);
         return ResponseEntity.ok(res);
+    }
+
+
+    @Operation(summary = "List bus companies (admin)")
+    @GetMapping
+    public ApiResponse<PaginationResponse<BusCompanyResponseDTO>> listBusCompanies(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "ENABLED") BusCompanyStatus status
+    ) {
+        return busCompanyService.listBusCompanies(page, size, sort, keyword, status);
     }
 
 

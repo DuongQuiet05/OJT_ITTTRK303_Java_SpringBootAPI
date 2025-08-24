@@ -4,17 +4,25 @@ import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.BusCompany;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import com.ra.base_spring_boot.repository.bus.BusCompanyRepo;
 import com.ra.base_spring_boot.services.BusCompanyService;
+import com.ra.base_spring_boot.validate.ValidDisplayList;
 import com.ra.base_spring_boot.validate.ValidImage;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.NoSuchElementException;
 
 @Service
@@ -22,6 +30,7 @@ import java.util.NoSuchElementException;
 public class BusCompanyServiceImpl implements BusCompanyService {
     private final BusCompanyRepo busCompanyRepo;
     private final ValidImage validImage;
+    private final ValidDisplayList validDisplayList;
 
     @Override
     public ApiResponse<BusCompanyResponseDTO> createBusCompany(CreateBusCompanyRequest req) {
@@ -61,6 +70,65 @@ public class BusCompanyServiceImpl implements BusCompanyService {
 
         return ApiResponse.success(mapToResp(saved), "Bus company updated successfully");
     }
+
+    @Override
+    public ApiResponse<PaginationResponse<BusCompanyResponseDTO>> listBusCompanies(
+            int page,
+            int size,
+            String sort,
+            String keyword,
+            BusCompanyStatus status
+    ) {
+        validDisplayList.validPage(page, size, (int) busCompanyRepo.count());
+
+        // chuẩn hoá sort
+        String sortDir = (sort == null || sort.isBlank()) ? "asc" : sort.trim().toLowerCase();
+        validDisplayList.validSort(sortDir);
+
+        Sort sortSpec = sortDir.equals("desc")
+                ? Sort.by("createdAt").descending()
+                : Sort.by("createdAt").ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sortSpec);
+
+        // query
+        Page<BusCompany> companyPage;
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+
+        if (hasKeyword && status != null) {
+            companyPage = busCompanyRepo
+                    .findByCompanyNameContainingIgnoreCaseAndStatus(keyword.trim(), status, pageable);
+        } else if (hasKeyword) {
+            companyPage = busCompanyRepo
+                    .findByCompanyNameContainingIgnoreCase(keyword.trim(), pageable);
+        } else if (status != null) {
+            companyPage = busCompanyRepo.findByStatus(status, pageable);
+        } else {
+            companyPage = busCompanyRepo.findAll(pageable);
+        }
+
+
+        // map DTO
+        List<BusCompanyResponseDTO> items = companyPage.getContent()
+                .stream()
+                .map(this::mapToResp)
+                .toList();
+
+        PaginationDTO pagination = PaginationDTO.builder()
+                .currentPage(page)
+                .pageSize(size)
+                .totalPages(companyPage.getTotalPages() == 0 ? 1 : companyPage.getTotalPages())
+                .totalItems(companyPage.getTotalElements())
+                .build();
+
+        PaginationResponse<BusCompanyResponseDTO> result = PaginationResponse.<BusCompanyResponseDTO>builder()
+                .items(items)
+                .pagination(pagination)
+                .build();
+
+        return ApiResponse.success(result, "Bus company list");
+    }
+
 
     // helper ---------------------------------------------------------------
     private BusCompany buildBusCompany (CreateBusCompanyRequest request){
