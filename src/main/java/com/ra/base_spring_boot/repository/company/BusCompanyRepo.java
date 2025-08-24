@@ -5,4 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface BusCompanyRepo extends JpaRepository<BusCompany,Integer> {
     boolean existsByCompanyName(String companyName);
+
+    boolean existsByCompanyNameAndIdNot(String newName, Integer id);
 }

@@ -1,4 +1,4 @@
-package com.ra.base_spring_boot.dto.request;
+package com.ra.base_spring_boot.dto.request.company;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

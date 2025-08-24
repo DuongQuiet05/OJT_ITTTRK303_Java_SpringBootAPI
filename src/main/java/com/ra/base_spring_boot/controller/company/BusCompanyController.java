@@ -1,16 +1,15 @@
 package com.ra.base_spring_boot.controller.company;
 
-import com.ra.base_spring_boot.dto.request.CreateBusCompanyRequest;
+import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
+import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.company.BusCompanyResponse;
 import com.ra.base_spring_boot.services.BusCompanyService;
 import io.swagger.v3.oas.annotations.Operation;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -21,7 +20,7 @@ public class BusCompanyController {
     private final BusCompanyService busCompanyService;
 
     @Operation(summary = "Create new bus company")
-    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, path = "/create")
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, value = "/create")
     public ResponseEntity<ApiResponse<BusCompanyResponse>> createBusCompany(
             @RequestPart("companyName") String companyName,
             @RequestPart("descriptions") String descriptions,
@@ -35,5 +34,25 @@ public class BusCompanyController {
         ApiResponse<BusCompanyResponse> res = busCompanyService.createBusCompany(req);
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
+
+
+    @Operation(summary = "Update bus company")
+    @PutMapping(value = "update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponse<BusCompanyResponse>> updateBusCompany(
+            @PathVariable Integer id,
+            @RequestPart(value = "companyName") String companyName,
+            @RequestPart(value = "descriptions", required = false) String descriptions,
+            @RequestPart(value = "image", required = false) MultipartFile image
+    ) {
+        UpdateBusCompanyRequest req = UpdateBusCompanyRequest.builder()
+                .companyName(companyName)
+                .descriptions(descriptions)
+                .image(image)
+                .build();
+
+        ApiResponse<BusCompanyResponse> res = busCompanyService.updateBusCompany(id, req);
+        return ResponseEntity.ok(res);
+    }
+
 
 }
