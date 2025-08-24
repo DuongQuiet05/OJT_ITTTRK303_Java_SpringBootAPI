@@ -75,7 +75,10 @@ public class SecurityConfig {
 
                                 //station
                                 "/api/stations/create",
-                                "/api/stations/update/**"
+                                "/api/stations/update/**",
+
+                                //banner
+                                "/api/banners/create"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
