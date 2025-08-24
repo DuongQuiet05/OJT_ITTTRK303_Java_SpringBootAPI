@@ -6,4 +6,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface BannerRepo extends JpaRepository<Banner,Integer> {
 
     boolean existsByPosition(String position);
+
+    boolean existsByPositionAndIdNot(String newPos, Integer id);
 }
