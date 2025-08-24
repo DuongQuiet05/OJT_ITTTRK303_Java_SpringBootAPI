@@ -19,6 +19,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -73,15 +76,10 @@ public class BusCompanyServiceImpl implements BusCompanyService {
 
     @Override
     public ApiResponse<PaginationResponse<BusCompanyResponseDTO>> listBusCompanies(
-            int page,
-            int size,
-            String sort,
-            String keyword,
-            BusCompanyStatus status
+            int page, int size, String sort, String keyword, BusCompanyStatus status
     ) {
         validDisplayList.validPage(page, size, (int) busCompanyRepo.count());
 
-        // chuẩn hoá sort
         String sortDir = (sort == null || sort.isBlank()) ? "asc" : sort.trim().toLowerCase();
         validDisplayList.validSort(sortDir);
 
@@ -91,24 +89,26 @@ public class BusCompanyServiceImpl implements BusCompanyService {
 
         Pageable pageable = PageRequest.of(page, size, sortSpec);
 
-        // query
+        if (!isAdmin()) {
+            status = BusCompanyStatus.ENABLED;
+        }
+
         Page<BusCompany> companyPage;
         boolean hasKeyword = keyword != null && !keyword.isBlank();
+        String kw = hasKeyword ? keyword.trim() : null;
 
         if (hasKeyword && status != null) {
             companyPage = busCompanyRepo
-                    .findByCompanyNameContainingIgnoreCaseAndStatus(keyword.trim(), status, pageable);
+                    .findByCompanyNameContainingIgnoreCaseAndStatus(kw, status, pageable);
         } else if (hasKeyword) {
             companyPage = busCompanyRepo
-                    .findByCompanyNameContainingIgnoreCase(keyword.trim(), pageable);
+                    .findByCompanyNameContainingIgnoreCase(kw, pageable);
         } else if (status != null) {
             companyPage = busCompanyRepo.findByStatus(status, pageable);
         } else {
             companyPage = busCompanyRepo.findAll(pageable);
         }
 
-
-        // map DTO
         List<BusCompanyResponseDTO> items = companyPage.getContent()
                 .stream()
                 .map(this::mapToResp)
@@ -128,6 +128,20 @@ public class BusCompanyServiceImpl implements BusCompanyService {
 
         return ApiResponse.success(result, "Bus company list");
     }
+
+
+    @Override
+    public ApiResponse<BusCompanyResponseDTO> getBusCompanyById(Integer id) {
+        BusCompany c = busCompanyRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Bus company not found"));
+
+        if (!isAdmin() && c.getStatus() != BusCompanyStatus.ENABLED) {
+            throw new NoSuchElementException("Bus company not found");
+        }
+
+        return ApiResponse.success(mapToResp(c), "Bus company detail");
+    }
+
 
 
     // helper ---------------------------------------------------------------
@@ -154,6 +168,16 @@ public class BusCompanyServiceImpl implements BusCompanyService {
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
+    }
+
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        for (GrantedAuthority a : auth.getAuthorities()) {
+            String r = a.getAuthority();
+            if ("ROLE_ADMIN".equals(r) || "ADMIN".equals(r)) return true;
+        }
+        return false;
     }
 
 }

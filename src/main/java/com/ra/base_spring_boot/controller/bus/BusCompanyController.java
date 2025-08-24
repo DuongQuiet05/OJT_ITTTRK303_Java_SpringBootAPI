@@ -19,11 +19,11 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/bus-companies")
 @RequiredArgsConstructor
-@Tag(name = "Bus Company (admin)")
+@Tag(name = "Bus Company ")
 public class BusCompanyController {
     private final BusCompanyService busCompanyService;
 
-    @Operation(summary = "Create new bus company")
+    @Operation(summary = "Create new bus company (admin)")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, value = "/create")
     public ResponseEntity<ApiResponse<BusCompanyResponseDTO>> createBusCompany(
             @RequestPart("companyName") String companyName,
@@ -40,7 +40,7 @@ public class BusCompanyController {
     }
 
 
-    @Operation(summary = "Update bus company")
+    @Operation(summary = "Update bus company (admin)")
     @PutMapping(value = "update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<BusCompanyResponseDTO>> updateBusCompany(
             @PathVariable Integer id,
@@ -59,7 +59,7 @@ public class BusCompanyController {
     }
 
 
-    @Operation(summary = "List bus companies (admin)")
+    @Operation(summary = "List bus companies")
     @GetMapping
     public ApiResponse<PaginationResponse<BusCompanyResponseDTO>> listBusCompanies(
             @RequestParam(defaultValue = "0") int page,
@@ -71,5 +71,11 @@ public class BusCompanyController {
         return busCompanyService.listBusCompanies(page, size, sort, keyword, status);
     }
 
+
+    @Operation(summary = "Detail bus company")
+    @GetMapping("/detail/{id}")
+    public ApiResponse<BusCompanyResponseDTO> getBusCompanyById(@PathVariable Integer id) {
+        return busCompanyService.getBusCompanyById(id);
+    }
 
 }

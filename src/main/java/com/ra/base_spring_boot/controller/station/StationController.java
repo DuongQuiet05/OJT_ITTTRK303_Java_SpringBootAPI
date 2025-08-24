@@ -19,11 +19,11 @@ import org.springframework.web.multipart.MultipartFile;
 @RestController
 @RequestMapping("/api/stations")
 @RequiredArgsConstructor
-@Tag(name = "Station (admin)")
+@Tag(name = "Station")
 public class StationController {
     private final StationService stationService;
 
-    @Operation(summary = "Create new station")
+    @Operation(summary = "Create new station (admin)")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, path = "/create")
     public ResponseEntity<ApiResponse<StationResponseDTO>> createStation(
             @RequestPart("name") String name,
@@ -45,7 +45,7 @@ public class StationController {
     }
 
 
-    @Operation(summary = "Update station info")
+    @Operation(summary = "Update station info (admin)")
     @PutMapping(value = "/update/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<StationResponseDTO>> updateStation(
             @PathVariable Integer id,
@@ -69,7 +69,7 @@ public class StationController {
 
 
 
-    @Operation(summary = "List stations (admin)")
+    @Operation(summary = "List stations")
     @GetMapping
     public ApiResponse<PaginationResponse<StationResponseDTO>> listStations(
             @RequestParam(defaultValue = "0") int page,

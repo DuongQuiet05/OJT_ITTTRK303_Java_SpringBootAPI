@@ -14,4 +14,6 @@ public interface BusCompanyService {
 
     ApiResponse<PaginationResponse<BusCompanyResponseDTO>> listBusCompanies(
             int page, int size, String sort, String keyword, BusCompanyStatus status);
+
+    ApiResponse<BusCompanyResponseDTO> getBusCompanyById(Integer id);
 }

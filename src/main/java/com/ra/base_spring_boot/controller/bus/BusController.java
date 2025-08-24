@@ -18,11 +18,11 @@ import org.springframework.web.bind.annotation.*;
 @RestController
 @RequestMapping("/api/buses")
 @RequiredArgsConstructor
-@Tag(name = "Bus (admin)")
+@Tag(name = "Bus")
 public class BusController {
     private final BusService busService;
 
-    @Operation(summary = "Create new bus")
+    @Operation(summary = "Create new bus (admin)")
     @PostMapping("/create")
     public ResponseEntity<ApiResponse<BusResponseDTO>> createBus(
             @Valid @RequestBody CreateBusRequest request
@@ -32,7 +32,7 @@ public class BusController {
     }
 
 
-    @Operation(summary = "Update bus")
+    @Operation(summary = "Update bus (admin)")
     @PutMapping("/update/{id}")
     public ResponseEntity<ApiResponse<BusResponseDTO>> updateBus(
             @PathVariable Integer id,
@@ -43,7 +43,7 @@ public class BusController {
     }
 
 
-    @Operation(summary = "List buses (admin)")
+    @Operation(summary = "List buses")
     @GetMapping
     public ApiResponse<PaginationResponse<BusResponseDTO>> listBuses(
             @RequestParam(defaultValue = "0") int page,

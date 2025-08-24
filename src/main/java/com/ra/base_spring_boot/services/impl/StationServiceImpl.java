@@ -9,6 +9,7 @@ import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.Station;
+import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.repository.station.StationRepo;
 import com.ra.base_spring_boot.services.StationService;
@@ -19,6 +20,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -116,6 +120,10 @@ public class StationServiceImpl implements StationService {
 
         Pageable pageable = PageRequest.of(page, size, sortSpec);
 
+        if (!isAdmin()) {
+            status = StationStatus.ENABLED;
+        }
+
         Page<Station> stationPage;
         if (keyword != null && !keyword.isBlank() && status != null) {
             stationPage = stationRepo.findByNameContainingIgnoreCaseAndStatus(keyword.trim(), status, pageable);
@@ -183,6 +191,16 @@ public class StationServiceImpl implements StationService {
                 .createdAt(station.getCreatedAt())
                 .updatedAt(station.getUpdatedAt())
                 .build();
+    }
+
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        for (GrantedAuthority a : auth.getAuthorities()) {
+            String r = a.getAuthority();
+            if ("ROLE_ADMIN".equals(r) || "ADMIN".equals(r)) return true;
+        }
+        return false;
     }
 
 }
