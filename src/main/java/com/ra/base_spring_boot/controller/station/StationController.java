@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller.station;
 import com.ra.base_spring_boot.dto.request.CreateStationRequest;
 import com.ra.base_spring_boot.dto.request.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.services.StationService;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("api/stations")
+@RequestMapping("/api/stations")
 @RequiredArgsConstructor
 public class StationController {
     private final StationService stationService;
@@ -66,6 +67,18 @@ public class StationController {
     }
 
 
+
+    @Operation(summary = "List stations (admin)")
+    @GetMapping
+    public ApiResponse<PaginationResponse<StationResponseDTO>> listStations(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "ENABLED") StationStatus status
+    ) {
+        return stationService.listStations(page, size, sort, keyword, status);
+    }
 
 
 }

@@ -22,7 +22,7 @@ import java.util.List;
 public class AccountController {
     private final AccountService accountService;
 
-    @Operation(summary = "Lấy danh sách tài khoản (phân trang)")
+    @Operation(summary = "List accounts (admin)")
     @GetMapping
     public ApiResponse<PaginationResponse<DisplayAccountDTO>> listUsers(
             @RequestParam(defaultValue = "0") int page,

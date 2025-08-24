@@ -4,14 +4,21 @@ import com.ra.base_spring_boot.cloudinary.CloudinaryService;
 import com.ra.base_spring_boot.dto.request.CreateStationRequest;
 import com.ra.base_spring_boot.dto.request.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.station.StationResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.repository.station.StationRepo;
 import com.ra.base_spring_boot.services.StationService;
+import com.ra.base_spring_boot.validate.ValidDisplayList;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -25,6 +32,7 @@ import java.util.NoSuchElementException;
 public class StationServiceImpl implements StationService {
     private final CloudinaryService cloudinaryService;
     private final StationRepo stationRepo;
+    private final ValidDisplayList validDisplayList;
 
     @Override
     public ApiResponse<StationResponseDTO> createStation(CreateStationRequest stationDto) {
@@ -86,6 +94,60 @@ public class StationServiceImpl implements StationService {
         Station saved = stationRepo.save(station);
         return ApiResponse.success(mapToDto(saved), "Update station successfully");
     }
+
+
+    @Override
+    public ApiResponse<PaginationResponse<StationResponseDTO>> listStations(
+            int page,
+            int size,
+            String sort,
+            String keyword,
+            StationStatus status
+    ) {
+        validDisplayList.validPage(page, size, (int) stationRepo.count());
+
+        // --- normalize sort ---
+        String sortDir = (sort == null || sort.isBlank()) ? "asc" : sort.trim().toLowerCase();
+        validDisplayList.validSort(sortDir);
+
+        Sort sortSpec = sortDir.equals("desc")
+                ? Sort.by("createdAt").descending()
+                : Sort.by("createdAt").ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sortSpec);
+
+        Page<Station> stationPage;
+        if (keyword != null && !keyword.isBlank() && status != null) {
+            stationPage = stationRepo.findByNameContainingIgnoreCaseAndStatus(keyword.trim(), status, pageable);
+        } else if (keyword != null && !keyword.isBlank()) {
+            stationPage = stationRepo.findByNameContainingIgnoreCase(keyword.trim(), pageable);
+        } else if (status != null) {
+            stationPage = stationRepo.findByStatus(status, pageable);
+        } else {
+            stationPage = stationRepo.findAll(pageable);
+        }
+
+        List<StationResponseDTO> stationDTOs = stationPage.getContent()
+                .stream()
+                .map(this::mapToDto)
+                .toList();
+
+        PaginationDTO pagination = PaginationDTO.builder()
+                .currentPage(page)
+                .pageSize(size)
+                .totalPages(stationPage.getTotalPages() == 0 ? 1 : stationPage.getTotalPages())
+                .totalItems(stationPage.getTotalElements())
+                .build();
+
+        PaginationResponse<StationResponseDTO> result = PaginationResponse.<StationResponseDTO>builder()
+                .items(stationDTOs)
+                .pagination(pagination)
+                .build();
+
+        return ApiResponse.success(result, "Station list");
+    }
+
+
     // helper--------------------
     private String uploadImage(MultipartFile file) {
         if (file == null || file.isEmpty()) throw new HttpBadRequest("File cannot be empty!");
