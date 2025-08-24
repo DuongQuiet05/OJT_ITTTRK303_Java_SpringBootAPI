@@ -55,6 +55,9 @@ public class SecurityConfig {
                                 //station
                                 "/api/stations",
 
+                                //banner
+                                "api/banners",
+
                                 // swagger
                                 "/v3/api-docs/**",
                                 "/swagger-ui.html",

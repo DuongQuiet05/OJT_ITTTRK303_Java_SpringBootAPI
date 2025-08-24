@@ -1,10 +1,8 @@
 package com.ra.base_spring_boot.model.entity;
 
 import com.ra.base_spring_boot.model.BaseObject;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Lob;
-import jakarta.persistence.Table;
+import com.ra.base_spring_boot.model.enums.BannerStatus;
+import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -25,6 +23,10 @@ public class Banner extends BaseObject {
 
     @Column(name = "position", nullable = false)
     private String position;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private BannerStatus status;
 
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)

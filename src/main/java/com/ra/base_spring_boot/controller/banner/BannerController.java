@@ -4,6 +4,8 @@ import com.ra.base_spring_boot.dto.request.banner.CreateBannerRequest;
 import com.ra.base_spring_boot.dto.request.banner.UpdateBannerRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.banner.BannerResponseDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.model.enums.BannerStatus;
 import com.ra.base_spring_boot.services.BannerService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -60,6 +62,18 @@ public class BannerController {
     public ResponseEntity<ApiResponse<Void>> deleteBanner(@PathVariable Integer id) {
         ApiResponse<Void> res = bannerService.deleteBanner(id);
         return ResponseEntity.ok(res);
+    }
+
+    @Operation(summary = "List banners")
+    @GetMapping
+    public ApiResponse<PaginationResponse<BannerResponseDTO>> listBanners(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "ENABLED") BannerStatus status
+    ) {
+        return bannerService.listBanners(page, size, sort, keyword, status);
     }
 
 }
