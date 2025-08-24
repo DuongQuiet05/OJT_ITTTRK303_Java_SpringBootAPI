@@ -1,7 +1,6 @@
-package com.ra.base_spring_boot.dto.request;
+package com.ra.base_spring_boot.dto.request.station;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import com.ra.base_spring_boot.model.enums.StationStatus;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;

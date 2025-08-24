@@ -1,9 +1,6 @@
-package com.ra.base_spring_boot.dto.request;
+package com.ra.base_spring_boot.dto.request.station;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
-import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.springframework.web.multipart.MultipartFile;
 

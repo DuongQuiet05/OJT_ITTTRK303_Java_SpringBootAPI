@@ -4,12 +4,12 @@ package com.ra.base_spring_boot.services.auth;
 import com.ra.base_spring_boot.dto.request.auth.LoginRequest;
 import com.ra.base_spring_boot.dto.request.auth.RegisterRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.dto.response.account.AccountResponseDTO;
 
 import java.util.Map;
 
 public interface AuthService {
-    ApiResponse<DisplayAccountDTO> register(RegisterRequest request);
+    ApiResponse<AccountResponseDTO> register(RegisterRequest request);
     ApiResponse<Map<String, String>> login(LoginRequest request);
     ApiResponse<String> logout(String token);
 

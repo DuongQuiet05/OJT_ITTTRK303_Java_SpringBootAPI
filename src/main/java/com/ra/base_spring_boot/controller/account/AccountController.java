@@ -2,10 +2,9 @@ package com.ra.base_spring_boot.controller.account;
 
 import com.ra.base_spring_boot.dto.request.account.CreateAccountRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.dto.response.account.AccountResponseDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
-import com.ra.base_spring_boot.model.enums.RoleName;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.AccountService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -24,7 +23,7 @@ public class AccountController {
 
     @Operation(summary = "List accounts (admin)")
     @GetMapping
-    public ApiResponse<PaginationResponse<DisplayAccountDTO>> listUsers(
+    public ApiResponse<PaginationResponse<AccountResponseDTO>> listUsers(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
             @RequestParam(defaultValue = "asc") String sort,
@@ -36,7 +35,7 @@ public class AccountController {
 
     @Operation(summary = "Create new account (admin)")
     @PostMapping("/create")
-    public ApiResponse<DisplayAccountDTO> createAccount(
+    public ApiResponse<AccountResponseDTO> createAccount(
             @Valid @RequestBody CreateAccountRequest request
     ) {
         return accountService.createAccount(request);
@@ -45,7 +44,7 @@ public class AccountController {
 
     @PutMapping("/{id}/roles")
     @Operation(summary = "Authorization - change account status (admin)")
-    public ApiResponse<DisplayAccountDTO> changeRole(
+    public ApiResponse<AccountResponseDTO> changeRole(
             @PathVariable Integer id,
             @RequestBody List<String> roleNames
     ) {
@@ -55,7 +54,7 @@ public class AccountController {
 
     @Operation(summary = "Lock account (admin)")
     @PatchMapping("/{id}/lock")
-    public ApiResponse<DisplayAccountDTO> lock(
+    public ApiResponse<AccountResponseDTO> lock(
             @PathVariable Integer id,
             @AuthenticationPrincipal AccountPrincipal principal
     ) {
@@ -65,7 +64,7 @@ public class AccountController {
 
     @Operation(summary = "Unlock account (admin)")
     @PatchMapping("/{id}/unlock")
-    public ApiResponse<DisplayAccountDTO> unlock(
+    public ApiResponse<AccountResponseDTO> unlock(
             @PathVariable Integer id,
             @AuthenticationPrincipal AccountPrincipal principal
     ) {

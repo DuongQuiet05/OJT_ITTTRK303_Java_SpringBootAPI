@@ -4,7 +4,7 @@ package com.ra.base_spring_boot.services.impl.auth;
 import com.ra.base_spring_boot.dto.request.auth.LoginRequest;
 import com.ra.base_spring_boot.dto.request.auth.RegisterRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.dto.response.account.AccountResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbiden;
 import com.ra.base_spring_boot.model.entity.Account;
@@ -45,7 +45,7 @@ public class AuthServiceImpl implements AuthService {
     private final AccountActivationService accountActivationService;
 
     @Override
-    public ApiResponse<DisplayAccountDTO> register(RegisterRequest request) {
+    public ApiResponse<AccountResponseDTO> register(RegisterRequest request) {
         if (accountRepo.existsByEmail(request.getEmail())) {
             throw new HttpBadRequest("Email already exists");
         }
@@ -77,7 +77,7 @@ public class AuthServiceImpl implements AuthService {
         // Gửi OTP kích hoạt
         accountActivationService.createActivationToken(account);
 
-        DisplayAccountDTO dto = new DisplayAccountDTO(
+        AccountResponseDTO dto = new AccountResponseDTO(
                 account.getId(),
                 account.getFirstName() + " " + account.getLastName(),
                 account.getEmail(),

@@ -17,9 +17,9 @@ public class SwaggerConfig {
         final String scheme = "bearerAuth";
         return new OpenAPI()
                 .info(new Info()
-                        .title("User Management API")
+                        .title("Car Booking Management API")
                         .version("1.0.0")
-                        .description("API documentation for user management application"))
+                        .description("API documentation for car booking management application"))
                 .addSecurityItem(new SecurityRequirement().addList(scheme))
                 .components(new Components().addSecuritySchemes(
                         scheme,

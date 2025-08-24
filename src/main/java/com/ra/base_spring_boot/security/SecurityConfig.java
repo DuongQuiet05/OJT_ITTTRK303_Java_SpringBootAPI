@@ -44,11 +44,12 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger-ui/**"
                         ).permitAll()
-                        //account
-                        .requestMatchers("/api/accounts/**").hasAuthority(RoleName.ROLE_ADMIN.name())
+                        //account; station
+                        .requestMatchers(
+                                "/api/accounts/**",
+                                "/api/stations/**"
+                        ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
-                        //station
-                        .requestMatchers("/api/stations/**").hasAuthority(RoleName.ROLE_ADMIN.name())
 
                         .anyRequest().authenticated()
                 )

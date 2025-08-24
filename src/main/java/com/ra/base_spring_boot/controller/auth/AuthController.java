@@ -6,7 +6,7 @@ import com.ra.base_spring_boot.dto.request.auth.LoginRequest;
 import com.ra.base_spring_boot.dto.request.auth.RegisterRequest;
 import com.ra.base_spring_boot.dto.request.auth.ResetPasswordRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.dto.response.account.AccountResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.services.auth.AccountActivationService;
 import com.ra.base_spring_boot.services.auth.AuthService;
@@ -31,7 +31,7 @@ public class AuthController {
 
     @Operation(summary = "Register a new account")
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse<DisplayAccountDTO>> register(
+    public ResponseEntity<ApiResponse<AccountResponseDTO>> register(
             @Valid @RequestBody RegisterRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }

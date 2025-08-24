@@ -2,7 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.request.account.CreateAccountRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.account.DisplayAccountDTO;
+import com.ra.base_spring_boot.dto.response.account.AccountResponseDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
@@ -14,7 +14,6 @@ import com.ra.base_spring_boot.model.entity.weeks.AccountRole;
 import com.ra.base_spring_boot.model.enums.AccountStatus;
 import com.ra.base_spring_boot.model.enums.RoleName;
 import com.ra.base_spring_boot.repository.account.AccountRepo;
-import com.ra.base_spring_boot.repository.account.AccountRoleRepo;
 import com.ra.base_spring_boot.repository.account.RoleRepo;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.AccountService;
@@ -43,7 +42,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public ApiResponse<DisplayAccountDTO> createAccount(CreateAccountRequest request) {
+    public ApiResponse<AccountResponseDTO> createAccount(CreateAccountRequest request) {
         validateNewAccount(request);
 
         Account acc = buildAccount(request);
@@ -56,7 +55,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     @Transactional
-    public ApiResponse<DisplayAccountDTO> changeRole(Integer id, List<String> roleNames) {
+    public ApiResponse<AccountResponseDTO> changeRole(Integer id, List<String> roleNames) {
         Account accountChangeRole = accountRepo.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Account not found."));
 
@@ -113,7 +112,7 @@ public class AccountServiceImpl implements AccountService {
                 .toList();
 
         return ApiResponse.success(
-                new DisplayAccountDTO(
+                new AccountResponseDTO(
                         accountChangeRole.getId(),
                         accountChangeRole.getFirstName() + " " + accountChangeRole.getLastName(),
                         accountChangeRole.getEmail(),
@@ -128,7 +127,7 @@ public class AccountServiceImpl implements AccountService {
 
 
     @Override
-    public ApiResponse<DisplayAccountDTO> updateStatus(Integer id, AccountStatus request, AccountPrincipal principal) {
+    public ApiResponse<AccountResponseDTO> updateStatus(Integer id, AccountStatus request, AccountPrincipal principal) {
         if (Objects.equals(principal.getId(), id)) {
             throw new HttpBadRequest("Cannot change one's own state");
         }
@@ -150,13 +149,13 @@ public class AccountServiceImpl implements AccountService {
         acc.setStatus(request);
         accountRepo.save(acc);
 
-        DisplayAccountDTO dto = toDisplayDTO(acc);
+        AccountResponseDTO dto = toDisplayDTO(acc);
         return ApiResponse.success(dto, "Status updated successfully.");
     }
 
 
     @Override
-    public ApiResponse<PaginationResponse<DisplayAccountDTO>> listUsers(int page, int size, String sort, String keyword) {
+    public ApiResponse<PaginationResponse<AccountResponseDTO>> listUsers(int page, int size, String sort, String keyword) {
 
         validDisplayList.validSort(sort);    // nếu null/blank thì pass, coi mặc định ASC
         validDisplayList.validPage(page, size, (int) accountRepo.count());
@@ -176,7 +175,7 @@ public class AccountServiceImpl implements AccountService {
             userPage = accountRepo.search(keyword.trim(), pageable);
         }
 
-        List<DisplayAccountDTO> userDTOs = userPage.getContent().stream()
+        List<AccountResponseDTO> userDTOs = userPage.getContent().stream()
                 .map(this::toDisplayDTO)
                 .toList();
 
@@ -187,7 +186,7 @@ public class AccountServiceImpl implements AccountService {
                 .totalItems(userPage.getTotalElements())
                 .build();
 
-        PaginationResponse<DisplayAccountDTO> result = PaginationResponse.<DisplayAccountDTO>builder()
+        PaginationResponse<AccountResponseDTO> result = PaginationResponse.<AccountResponseDTO>builder()
                 .items(userDTOs)
                 .pagination(pagination)
                 .build();
@@ -232,9 +231,9 @@ public class AccountServiceImpl implements AccountService {
 
         return acc;
     }
-    private DisplayAccountDTO toDisplayDTO(Account acc) {
+    private AccountResponseDTO toDisplayDTO(Account acc) {
         AccountPrincipal principal = new AccountPrincipal(acc);
-        return new DisplayAccountDTO(
+        return new AccountResponseDTO(
                 acc.getId(),
                 principal.getFullName(),
                 acc.getEmail(),

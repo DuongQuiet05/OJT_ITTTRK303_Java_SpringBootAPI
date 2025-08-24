@@ -3,9 +3,7 @@ package com.ra.base_spring_boot.model.entity;
 import com.ra.base_spring_boot.model.BaseObject;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -20,6 +18,8 @@ import java.util.Set;
 @Getter
 @Setter
 @NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class BusCompany extends BaseObject {
 
     @Column(name = "company_name", nullable = false, length = 200, unique = true)

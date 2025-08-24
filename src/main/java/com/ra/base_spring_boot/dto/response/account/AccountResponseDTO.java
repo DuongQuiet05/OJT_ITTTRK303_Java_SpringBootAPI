@@ -13,7 +13,7 @@ import java.util.List;
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
-public class DisplayAccountDTO {
+public class AccountResponseDTO {
     private Integer id;
     private String fullName;
     private String email;

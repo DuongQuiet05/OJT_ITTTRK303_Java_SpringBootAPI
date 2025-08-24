@@ -1,8 +1,8 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.cloudinary.CloudinaryService;
-import com.ra.base_spring_boot.dto.request.CreateStationRequest;
-import com.ra.base_spring_boot.dto.request.UpdateStationRequest;
+import com.ra.base_spring_boot.dto.request.station.CreateStationRequest;
+import com.ra.base_spring_boot.dto.request.station.UpdateStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
