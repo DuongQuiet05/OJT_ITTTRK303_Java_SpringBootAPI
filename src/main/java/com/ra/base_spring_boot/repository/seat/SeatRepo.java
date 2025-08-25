@@ -74,4 +74,6 @@ public interface SeatRepo extends JpaRepository<Seat,Integer> {
 
     @EntityGraph(attributePaths = {"bus"})
     Page<Seat> findByBusIdAndStatusNot(Integer busId, SeatStatus status, Pageable pageable);
+
+    boolean existsByBusIdAndSeatNumberName(Integer busId, String seatNumberName);
 }

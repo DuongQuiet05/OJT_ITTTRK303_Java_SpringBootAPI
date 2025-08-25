@@ -1,18 +1,25 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.request.banner.CreateBannerRequest;
+import com.ra.base_spring_boot.dto.request.seat.CreateSeatRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.seat.SeatResponseDTO;
+import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbiden;
 import com.ra.base_spring_boot.model.entity.Bus;
 import com.ra.base_spring_boot.model.entity.Seat;
 import com.ra.base_spring_boot.model.enums.SeatStatus;
+import com.ra.base_spring_boot.model.enums.SeatType;
 import com.ra.base_spring_boot.repository.bus.BusRepo;
 import com.ra.base_spring_boot.repository.seat.SeatRepo;
 import com.ra.base_spring_boot.services.SeatService;
 import com.ra.base_spring_boot.validate.ValidDisplayList;
+import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -81,6 +88,58 @@ public class SeatServiceImpl implements SeatService {
 
         return ApiResponse.success(result, "Seat list for bus " + bus.getName());
     }
+
+
+    @Override
+    @Transactional
+    public ApiResponse<SeatResponseDTO> createSeat(Integer busId, CreateSeatRequest req) {
+        Bus bus = busRepo.findById(busId)
+                .orElseThrow(() -> new NoSuchElementException("Bus not found"));
+
+        String seatNo = req.getSeatNumberName().trim();
+
+        // Validate format S<number>
+        if (!seatNo.matches("^S\\d+$")) {
+            throw new HttpBadRequest("Seat number must follow format S<number>, e.g., S1, S2, S10");
+        }
+
+        SeatType seatType = validateSeatType(req.getSeatType());
+
+        // Không vượt capacity
+        long currentSeats = seatRepo.countByBusId(busId);
+        if (bus.getCapacity() != null && currentSeats >= bus.getCapacity()) {
+            throw new HttpBadRequest("Bus capacity reached, cannot create more seats");
+        }
+
+        // Check trùng trong bus
+        if (seatRepo.existsByBusIdAndSeatNumberName(busId, seatNo)) {
+            throw new HttpBadRequest("Seat number already exists in this bus");
+        }
+
+        // Tính giá dựa theo loại ghế
+        double basePrice = req.getPriceForSeatType();
+        double finalPrice = switch (seatType) {
+            case STANDARD -> basePrice;
+            case VIP -> basePrice * 1.1;      // +10%
+            case LUXURY -> basePrice * 1.2;   // +20%
+        };
+
+
+        Seat seat = new Seat();
+        seat.setSeatNumberName(seatNo);
+        seat.setSeatType(seatType);
+        seat.setStatus(SeatStatus.AVAILABLE);
+        seat.setPriceForSeatType(finalPrice);
+        seat.setBus(bus);
+
+        try {
+            Seat saved = seatRepo.save(seat);
+            return ApiResponse.success(mapToResp(saved), "Seat created successfully");
+        } catch (DataIntegrityViolationException e) {
+            throw new HttpBadRequest("Seat number already exists in this bus");
+        }
+    }
+
 
     // helper --------------------------------------
 
@@ -153,4 +212,19 @@ public class SeatServiceImpl implements SeatService {
         }
         return false;
     }
+
+
+    private SeatType validateSeatType(String type) {
+        if (type == null || type.isBlank()) {
+            throw new HttpBadRequest("Seat type is required");
+        }
+        try {
+            return SeatType.valueOf(type.trim().toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new HttpBadRequest("Invalid seat type: " + type +
+                    ". Allowed values: STANDARD, VIP, LUXURY");
+        }
+    }
+
+
 }
