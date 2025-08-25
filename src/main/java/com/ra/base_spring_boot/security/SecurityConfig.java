@@ -100,7 +100,10 @@ public class SecurityConfig {
                                 "/api/seats/create/**",
 
                                 // policy
-                                "/api/cancellation-policies/create"
+                                "/api/cancellation-policies/create",
+
+                                //payment providers
+                                "/api/payment-providers"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
