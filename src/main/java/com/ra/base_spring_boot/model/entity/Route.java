@@ -60,7 +60,4 @@ public class Route extends BaseObject {
 
     @OneToMany(mappedBy = "route", orphanRemoval = false)
     private Set<Schedule> schedules = new HashSet<>();
-
-    @OneToOne(mappedBy = "route", optional = true)
-    private CancellationPolicy cancellationPolicy;
 }

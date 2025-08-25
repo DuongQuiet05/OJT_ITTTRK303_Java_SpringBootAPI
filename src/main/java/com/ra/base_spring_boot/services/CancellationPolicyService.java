@@ -1,0 +1,9 @@
+package com.ra.base_spring_boot.services;
+
+import com.ra.base_spring_boot.dto.request.policy.CreateCancellationPolicyRequest;
+import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.policy.CancellationPolicyDTO;
+
+public interface CancellationPolicyService {
+    ApiResponse<CancellationPolicyDTO> createPolicy(CreateCancellationPolicyRequest req);
+}

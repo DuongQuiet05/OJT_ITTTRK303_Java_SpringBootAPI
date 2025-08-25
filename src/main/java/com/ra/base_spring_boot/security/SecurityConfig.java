@@ -97,7 +97,10 @@ public class SecurityConfig {
                                 "api/routes/create",
 
                                 //seat
-                                "/api/seats/create/**"
+                                "/api/seats/create/**",
+
+                                // policy
+                                "/api/cancellation-policies/create"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
