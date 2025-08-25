@@ -12,10 +12,10 @@ import java.io.Serializable;
 @NoArgsConstructor
 @AllArgsConstructor
 @EqualsAndHashCode
-public class BusStationId implements Serializable {
+public class CompanyStationId implements Serializable {
+    @Column(name = "company_id", nullable = false)
+    private Integer companyId;
+
     @Column(name = "station_id", nullable = false)
     private Integer stationId;
-
-    @Column(name = "bus_id", nullable = false)
-    private Integer busId;
 }

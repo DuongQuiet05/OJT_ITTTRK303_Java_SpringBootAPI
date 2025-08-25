@@ -1,7 +1,7 @@
 package com.ra.base_spring_boot.model.entity;
 
 import com.ra.base_spring_boot.model.BaseObject;
-import com.ra.base_spring_boot.model.entity.weeks.BusStation;
+import com.ra.base_spring_boot.model.entity.weeks.CompanyStation;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -61,5 +61,7 @@ public class Station extends BaseObject {
     private Set<Route> arrivals = new HashSet<>();
 
     @OneToMany(mappedBy = "station")
-    private Set<BusStation> busStations = new HashSet<>();
+    private Set<CompanyStation> companies = new HashSet<>();
+
+
 }

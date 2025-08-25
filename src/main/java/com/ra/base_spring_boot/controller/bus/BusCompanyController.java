@@ -4,11 +4,16 @@ import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
+import com.ra.base_spring_boot.dto.response.company_station.CompanyStationItemDTO;
+import com.ra.base_spring_boot.dto.response.company_station.CompanyStationMutationDTO;
+import com.ra.base_spring_boot.dto.request.company.RegisterCompanyStationRequest;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import com.ra.base_spring_boot.services.BusCompanyService;
+import com.ra.base_spring_boot.services.CompanyStationService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -22,6 +27,7 @@ import org.springframework.web.multipart.MultipartFile;
 @Tag(name = "Bus Company ")
 public class BusCompanyController {
     private final BusCompanyService busCompanyService;
+    private final CompanyStationService companyStationService;
 
     @Operation(summary = "Create new bus company (admin)")
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE, value = "/create")
@@ -76,6 +82,29 @@ public class BusCompanyController {
     @GetMapping("/detail/{id}")
     public ApiResponse<BusCompanyResponseDTO> getBusCompanyById(@PathVariable Integer id) {
         return busCompanyService.getBusCompanyById(id);
+    }
+
+    @GetMapping("/list/{stationId}")
+    @Operation(summary = "List bus company by station")
+    public ResponseEntity<ApiResponse<PaginationResponse<CompanyStationItemDTO>>> list(
+            @PathVariable Integer stationId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(required = false) String sort,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) BusCompanyStatus status
+    ) {
+        return ResponseEntity.ok(
+                companyStationService.listCompaniesByStation(stationId, page, size, sort, keyword, status)
+        );
+    }
+
+
+    @PostMapping("/register")
+    @Operation(summary = "Register company to station (admin)")
+    public ResponseEntity<ApiResponse<CompanyStationMutationDTO>> register(
+            @Valid @RequestBody RegisterCompanyStationRequest req) {
+        return ResponseEntity.ok(companyStationService.register(req));
     }
 
 }

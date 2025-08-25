@@ -76,4 +76,7 @@ public interface SeatRepo extends JpaRepository<Seat,Integer> {
     Page<Seat> findByBusIdAndStatusNot(Integer busId, SeatStatus status, Pageable pageable);
 
     boolean existsByBusIdAndSeatNumberName(Integer busId, String seatNumberName);
+
+
+    long countByBus_IdAndStatusNot(Integer busId, SeatStatus status); // đếm số ghế != disabled
 }

@@ -51,6 +51,7 @@ public class SecurityConfig {
                                 //company
                                 "api/bus-companies/detail/**",
                                 "api/bus-companies",
+                                "/api/bus-companies/list/**",
 
                                 //station
                                 "/api/stations",
@@ -65,6 +66,7 @@ public class SecurityConfig {
 
                                 //seat
                                 "/api/seats/list/**",
+
 
                                 // swagger
                                 "/v3/api-docs/**",
@@ -83,6 +85,7 @@ public class SecurityConfig {
                                 // company
                                 "/api/bus-companies/create",
                                 "/api/bus-companies/update/**",
+                                "/api/bus-companies/register",
 
                                 //station
                                 "/api/stations/create",
@@ -101,6 +104,9 @@ public class SecurityConfig {
 
                                 // policy
                                 "/api/cancellation-policies/create"
+
+                                //schedule
+//                                "/api/schedules/create"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
