@@ -67,6 +67,9 @@ public class SecurityConfig {
                                 //seat
                                 "/api/seats/list/**",
 
+                                //payment providers
+                                "/api/payment-providers",
+
 
                                 // swagger
                                 "/v3/api-docs/**",
@@ -108,8 +111,10 @@ public class SecurityConfig {
                                 // policy
                                 "/api/cancellation-policies/create",
 
-                                //payment providers
-                                "/api/payment-providers"
+                                // payment-provider
+                                "/api/payment-providers/create",
+                                "/api/payment-providers/delete/**"
+
 
                                 //schedule
 //                                "/api/schedules/create"

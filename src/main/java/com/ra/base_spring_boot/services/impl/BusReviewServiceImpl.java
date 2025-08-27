@@ -34,7 +34,7 @@ public class BusReviewServiceImpl implements BusReviewService {
 
         if (direction == null || direction.isBlank()
                 || !(direction.equalsIgnoreCase("ASC") || direction.equalsIgnoreCase("DESC"))) {
-            throw new HttpBadRequest("direction chỉ được phép là 'ASC' hoặc 'DESC'");
+            throw new HttpBadRequest("direction allowed in 'ASC' hoặc 'DESC'");
         }
 
         Sort sortSpec = direction.equalsIgnoreCase("ASC")

@@ -7,18 +7,22 @@ import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.paymentProvider.PaymentProviderResponseDTO;
 import com.ra.base_spring_boot.model.enums.PaymentProviderStatus;
 import com.ra.base_spring_boot.services.PaymentProviderService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/payment-providers")
 @RequiredArgsConstructor
+@Tag(name = "Payment Provider")
 public class PaymentProviderController {
 
     private final PaymentProviderService paymentProviderService;
 
 
     @GetMapping
+    @Operation(summary = "List payment provider")
     public ApiResponse<PaginationResponse<PaymentProviderResponseDTO>> listProviders(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size,
@@ -29,14 +33,16 @@ public class PaymentProviderController {
         return paymentProviderService.listPaymentProviders(page, size, sort, keyword, status);
     }
 
-    @PostMapping
+    @PostMapping("/create")
+    @Operation(summary = "Create new provider (admin)")
     public ApiResponse<PaymentProviderResponseDTO> createProvider(
             @RequestBody PaymentProviderRequestDTO dto
     ) {
         return paymentProviderService.create(dto);
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
+    @Operation(summary = "Delete provider (admin)")
     public ApiResponse<Void> deleteProvider(@PathVariable Integer id) {
         return paymentProviderService.delete(id);
     }
