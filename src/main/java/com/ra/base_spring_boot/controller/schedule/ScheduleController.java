@@ -15,19 +15,18 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-//@RestController
-//@RequiredArgsConstructor
-//@RequestMapping("/api/schedules")
-//@Tag(name = "Schedule")
-//public class ScheduleController {
-//
-//    private final ScheduleService scheduleService;
-//
-//    @Operation(summary = "Create new schedule (admin)")
-//    @PostMapping("/create")
-//    public ResponseEntity<ApiResponse<ScheduleResponseDTO>> create(
-//            @Valid @RequestBody CreateScheduleRequest req) {
-//        return ResponseEntity.ok(scheduleService.create(req));
-//    }
-//
-//}
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/api/schedules")
+@Tag(name = "Schedule")
+public class ScheduleController {
+
+    private final ScheduleService scheduleService;
+
+    @PostMapping("/create")
+    @Operation(summary = "Create schedule (admin)")
+    public ResponseEntity<ApiResponse<ScheduleResponseDTO>> create(
+            @Valid @RequestBody CreateScheduleRequest req) {
+        return ResponseEntity.ok(scheduleService.create(req));
+    }
+}

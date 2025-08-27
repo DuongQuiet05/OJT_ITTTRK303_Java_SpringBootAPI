@@ -18,5 +18,5 @@ public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
     boolean existsOverlap(Integer busId,
                           LocalDateTime departure,
                           LocalDateTime arrival,
-                          Collection<ScheduleStatus> activeStatuses); // kiểm tra trùng lịch
+                          Collection<ScheduleStatus> activeStatuses); //check trùng lịch
 }

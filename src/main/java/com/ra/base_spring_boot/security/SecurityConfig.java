@@ -116,11 +116,11 @@ public class SecurityConfig {
 
                                 // payment-provider
                                 "/api/payment-providers/create",
-                                "/api/payment-providers/delete/**"
+                                "/api/payment-providers/delete/**",
 
 
                                 //schedule
-//                                "/api/schedules/create"
+                                "/api/schedules/create"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 

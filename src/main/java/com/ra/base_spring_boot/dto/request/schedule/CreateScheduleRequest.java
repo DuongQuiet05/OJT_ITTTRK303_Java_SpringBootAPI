@@ -23,6 +23,4 @@ public class CreateScheduleRequest {
     @NotNull(message = "Departure time must not be null")
     @Future(message = "Departure time must be in the future")
     private LocalDateTime departureTime;
-
-    // arrivalTime không cần vì hệ thống tự tính
 }
