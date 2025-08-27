@@ -1,5 +1,7 @@
 package com.ra.base_spring_boot.services;
 
+import com.ra.base_spring_boot.dto.request.company.SyncCompanyStationsRequest;
+import com.ra.base_spring_boot.dto.request.company.UnregisterCompanyStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.company_station.CompanyStationItemDTO;
 import com.ra.base_spring_boot.dto.response.company_station.CompanyStationMutationDTO;
@@ -19,4 +21,9 @@ public interface CompanyStationService {
 
 
     ApiResponse<CompanyStationMutationDTO> register(RegisterCompanyStationRequest req);
+
+
+    ApiResponse<CompanyStationMutationDTO> unregister(UnregisterCompanyStationRequest req);
+
+    ApiResponse<CompanyStationMutationDTO> sync(SyncCompanyStationsRequest req);
 }

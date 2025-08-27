@@ -1,5 +1,7 @@
 package com.ra.base_spring_boot.services.impl;
 
+import com.ra.base_spring_boot.dto.request.company.SyncCompanyStationsRequest;
+import com.ra.base_spring_boot.dto.request.company.UnregisterCompanyStationRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.company_station.CompanyStationItemDTO;
 import com.ra.base_spring_boot.dto.response.company_station.CompanyStationMutationDTO;
@@ -12,6 +14,7 @@ import com.ra.base_spring_boot.model.entity.Station;
 import com.ra.base_spring_boot.model.entity.ids.CompanyStationId;
 import com.ra.base_spring_boot.model.entity.weeks.CompanyStation;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
+import com.ra.base_spring_boot.model.enums.ScheduleStatus;
 import com.ra.base_spring_boot.model.enums.StationStatus;
 import com.ra.base_spring_boot.repository.bus.BusCompanyRepo;
 import com.ra.base_spring_boot.repository.bus.BusCompanyStationRepo;
@@ -30,8 +33,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-import java.util.List;
-import java.util.NoSuchElementException;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -137,6 +140,105 @@ public class CompanyStationServiceImpl implements CompanyStationService {
                 .build();
 
         return ApiResponse.success(dto, "Registered company in station successfully");
+    }
+
+
+    @Override
+    @Transactional
+    public ApiResponse<CompanyStationMutationDTO> unregister(UnregisterCompanyStationRequest req) {
+        BusCompany company = busCompanyRepo.findById(req.getCompanyId())
+                .orElseThrow(() -> new HttpBadRequest("Bus company not found"));
+        Station station = stationRepo.findById(req.getStationId())
+                .orElseThrow(() -> new HttpBadRequest("Station not found"));
+
+        CompanyStationId id = new CompanyStationId(company.getId(), station.getId());
+        if (!companyStationRepo.existsById(id)) {
+            throw new HttpBadRequest("Company is not registered in this station");
+        }
+
+        // nếu có lịch trình đang chạy thì không cho gỡ
+        if (companyStationRepo.companyHasActiveSchedulesAtStation(req.getCompanyId(), req.getStationId(),
+                List.of(ScheduleStatus.AVAILABLE))) {
+            throw new HttpBadRequest("Cannot detach: company has active schedules at this station");
+        }
+
+
+        companyStationRepo.deleteById(id);
+
+        return ApiResponse.success(
+                CompanyStationMutationDTO.builder()
+                        .companyId(company.getId())
+                        .companyName(company.getCompanyName())
+                        .stationId(station.getId())
+                        .stationName(station.getName())
+                        .action("DETACH")
+                        .timestamp(LocalDateTime.now())
+                        .build(),
+                "Unregistered company from station successfully"
+        );
+    }
+
+    @Override
+    @Transactional
+    public ApiResponse<CompanyStationMutationDTO> sync(SyncCompanyStationsRequest req) {
+        BusCompany company = busCompanyRepo.findById(req.getCompanyId())
+                .orElseThrow(() -> new HttpBadRequest("Bus company not found"));
+        if (company.getStatus() != BusCompanyStatus.ENABLED) {
+            throw new HttpBadRequest("Company is not active");
+        }
+
+        // validate target
+        Set<Integer> target = new HashSet<>(req.getStationIds());
+        Map<Integer, Station> stationMap = stationRepo.findAllById(target).stream()
+                .collect(Collectors.toMap(Station::getId, s -> s));
+        for (Integer stId : target) {
+            Station st = stationMap.get(stId);
+            if (st == null) throw new HttpBadRequest("Station not found: " + stId);
+            if (st.getStatus() != StationStatus.ENABLED) {
+                throw new HttpBadRequest("Station is not active: " + st.getName());
+            }
+        }
+
+        // current set
+        Set<Integer> cur = new HashSet<>(companyStationRepo.findStationIdsByCompanyId(company.getId()));
+
+        Set<Integer> toAdd = new HashSet<>(target);   toAdd.removeAll(cur);
+        Set<Integer> toRemove = new HashSet<>(cur);   toRemove.removeAll(target);
+
+        //Chặn remove nếu có schedule active tại bất kỳ station nào trong toRemove
+        for (Integer stId : toRemove) {
+            boolean busy = companyStationRepo.companyHasActiveSchedulesAtStation(
+                    company.getId(), stId, List.of(ScheduleStatus.AVAILABLE)
+            );
+            if (busy) {
+                throw new HttpBadRequest("Cannot detach station " + stId + ": active schedules exist");
+            }
+        }
+
+        // add
+        for (Integer stId : toAdd) {
+            CompanyStation cs = new CompanyStation();
+            cs.setId(new CompanyStationId(company.getId(), stId));
+            cs.setCompany(company);
+            cs.setStation(stationMap.get(stId));
+            companyStationRepo.save(cs);
+        }
+        // remove
+        for (Integer stId : toRemove) {
+            companyStationRepo.deleteById(new CompanyStationId(company.getId(), stId));
+        }
+
+        return ApiResponse.success(
+                CompanyStationMutationDTO.builder()
+                        .companyId(company.getId())
+                        .companyName(company.getCompanyName())
+                        .stationId(null)
+                        .stationName(null)
+                        .action("SYNC")
+                        .timestamp(LocalDateTime.now())
+                        .build(),
+                String.format("Synced stations. Added: %d, Removed: %d", toAdd.size(), toRemove.size())
+        );
     }
 
     //helper -------------------------------------------------

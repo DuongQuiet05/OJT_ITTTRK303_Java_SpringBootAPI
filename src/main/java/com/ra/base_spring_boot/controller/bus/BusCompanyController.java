@@ -1,12 +1,10 @@
 package com.ra.base_spring_boot.controller.bus;
 
-import com.ra.base_spring_boot.dto.request.company.CreateBusCompanyRequest;
-import com.ra.base_spring_boot.dto.request.company.UpdateBusCompanyRequest;
+import com.ra.base_spring_boot.dto.request.company.*;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.bus.BusCompanyResponseDTO;
 import com.ra.base_spring_boot.dto.response.company_station.CompanyStationItemDTO;
 import com.ra.base_spring_boot.dto.response.company_station.CompanyStationMutationDTO;
-import com.ra.base_spring_boot.dto.request.company.RegisterCompanyStationRequest;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.model.enums.BusCompanyStatus;
 import com.ra.base_spring_boot.services.BusCompanyService;
@@ -18,6 +16,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -100,11 +99,28 @@ public class BusCompanyController {
     }
 
 
+    // đăng kí hoạt động cho nhà xe tại bến xe
+
     @PostMapping("/register")
     @Operation(summary = "Register company to station (admin)")
     public ResponseEntity<ApiResponse<CompanyStationMutationDTO>> register(
             @Valid @RequestBody RegisterCompanyStationRequest req) {
         return ResponseEntity.ok(companyStationService.register(req));
+    }
+
+
+    @PostMapping("/unregister")
+    @Operation(summary = "Unregister company from station (admin)")
+    public ResponseEntity<ApiResponse<CompanyStationMutationDTO>> unregister(
+            @Valid @RequestBody UnregisterCompanyStationRequest req) {
+        return ResponseEntity.ok(companyStationService.unregister(req));
+    }
+
+    @PutMapping("/sync")
+    @Operation(summary = "Update company in station (admin)")
+    public ResponseEntity<ApiResponse<CompanyStationMutationDTO>> sync(
+            @Valid @RequestBody SyncCompanyStationsRequest req) {
+        return ResponseEntity.ok(companyStationService.sync(req));
     }
 
 }

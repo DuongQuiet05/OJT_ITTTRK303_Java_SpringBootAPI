@@ -66,5 +66,4 @@ public class Bus extends BaseObject {
     @OneToMany(mappedBy = "bus")
     private Set<Schedule> schedules = new HashSet<>();
 
-
 }

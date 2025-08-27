@@ -86,6 +86,9 @@ public class SecurityConfig {
                                 "/api/bus-companies/create",
                                 "/api/bus-companies/update/**",
                                 "/api/bus-companies/register",
+                                "/api/bus-companies/sync",
+                                "api/bus-companies/unregister",
+
 
                                 //station
                                 "/api/stations/create",

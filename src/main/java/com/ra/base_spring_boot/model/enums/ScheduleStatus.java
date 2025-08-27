@@ -1,3 +1,3 @@
 package com.ra.base_spring_boot.model.enums;
 
-public enum ScheduleStatus { AVAILABLE, FULL, CANCELLED }
+public enum ScheduleStatus { AVAILABLE, CANCELLED }
