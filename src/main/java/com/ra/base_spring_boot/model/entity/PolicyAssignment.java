@@ -14,9 +14,6 @@ import java.time.LocalDateTime;
 @Table(name = "policy_assignment",
         uniqueConstraints = {
                 @UniqueConstraint(name="uk_scope_target_active", columnNames = {"scope","target_id","active"})
-        },
-        indexes = {
-                @Index(name="ix_scope_target", columnList = "scope,target_id")
         })
 @NoArgsConstructor
 @AllArgsConstructor

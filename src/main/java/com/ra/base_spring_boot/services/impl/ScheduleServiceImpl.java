@@ -65,7 +65,7 @@ public class ScheduleServiceImpl implements ScheduleService {
 
         //  Chống chồng chéo lịch cho cùng bus
         boolean overlap = scheduleRepo.existsOverlap(
-                bus.getId(), departure, arrival, List.of(ScheduleStatus.AVAILABLE)
+                bus.getId(), departure, arrival, List.of(ScheduleStatus.OPEN)
         );
         if (overlap) {
             throw new HttpBadRequest("The bus has another schedule overlapping this time window");
@@ -81,7 +81,7 @@ public class ScheduleServiceImpl implements ScheduleService {
         s.setBus(bus);
         s.setDepartureTime(departure);
         s.setArrivalTime(arrival);
-        s.setStatus(ScheduleStatus.AVAILABLE);
+        s.setStatus(ScheduleStatus.OPEN);
         s.setTotalSeats(totalSeats);
         s.setAvailableSeat(availableSeat);
 

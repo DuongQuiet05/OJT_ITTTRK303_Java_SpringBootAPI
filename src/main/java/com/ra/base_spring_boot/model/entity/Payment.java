@@ -51,9 +51,12 @@ public class Payment extends BaseObject {
             foreignKey = @ForeignKey(name = "fk_payment_account"))
     private Account account;
 
-    @ManyToOne( optional = false)
-    @JoinColumn(name = "ticket_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_payment_ticket"))
-    private Ticket ticket;
+    @ManyToOne
+    @JoinColumn(name="ticket_id", foreignKey=@ForeignKey(name="fk_payment_ticket"))
+    private Ticket ticket; // nullable khi thanh toán theo Order
+
+    @ManyToOne
+    @JoinColumn(name = "order_id", foreignKey = @ForeignKey(name = "fk_payment_order"))
+    private BookingOrder order;
 
 }

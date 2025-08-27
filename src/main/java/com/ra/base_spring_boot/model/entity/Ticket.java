@@ -54,6 +54,9 @@ public class Ticket extends BaseObject {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
+    @Column(name = "expires_at")
+    private LocalDateTime expiresAt; // đã thêm
+
 
     @OneToMany(mappedBy = "ticket", orphanRemoval = false)
     private Set<Payment> payments = new HashSet<>();
@@ -75,5 +78,9 @@ public class Ticket extends BaseObject {
 
     @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private TicketCancellation cancellation;
+
+
+    @OneToMany(mappedBy = "ticket")
+    private Set<BookingOrderItem> orderItems = new HashSet<>();
 
 }

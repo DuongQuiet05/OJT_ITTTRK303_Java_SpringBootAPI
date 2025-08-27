@@ -158,7 +158,7 @@ public class CompanyStationServiceImpl implements CompanyStationService {
 
         // nếu có lịch trình đang chạy thì không cho gỡ
         if (companyStationRepo.companyHasActiveSchedulesAtStation(req.getCompanyId(), req.getStationId(),
-                List.of(ScheduleStatus.AVAILABLE))) {
+                List.of(ScheduleStatus.OPEN))) {
             throw new HttpBadRequest("Cannot detach: company has active schedules at this station");
         }
 
@@ -208,7 +208,7 @@ public class CompanyStationServiceImpl implements CompanyStationService {
         //Chặn remove nếu có schedule active tại bất kỳ station nào trong toRemove
         for (Integer stId : toRemove) {
             boolean busy = companyStationRepo.companyHasActiveSchedulesAtStation(
-                    company.getId(), stId, List.of(ScheduleStatus.AVAILABLE)
+                    company.getId(), stId, List.of(ScheduleStatus.OPEN)
             );
             if (busy) {
                 throw new HttpBadRequest("Cannot detach station " + stId + ": active schedules exist");
