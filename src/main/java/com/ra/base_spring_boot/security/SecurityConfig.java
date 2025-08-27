@@ -106,7 +106,10 @@ public class SecurityConfig {
                                 "/api/seats/create/**",
 
                                 // policy
-                                "/api/cancellation-policies/create"
+                                "/api/cancellation-policies/create",
+
+                                //payment providers
+                                "/api/payment-providers"
 
                                 //schedule
 //                                "/api/schedules/create"
