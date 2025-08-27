@@ -120,7 +120,8 @@ public class SecurityConfig {
 
 
                                 //schedule
-                                "/api/schedules/create"
+                                "/api/schedules/create",
+                                "/api/schedules/export/**"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 

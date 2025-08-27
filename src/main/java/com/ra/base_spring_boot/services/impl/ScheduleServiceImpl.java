@@ -2,6 +2,7 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.request.schedule.CreateScheduleRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.schedule.ExportScheduleRow;
 import com.ra.base_spring_boot.dto.response.schedule.ScheduleResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.model.entity.*;
@@ -14,11 +15,16 @@ import com.ra.base_spring_boot.repository.seat.SeatRepo;
 import com.ra.base_spring_boot.services.ScheduleService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
+import org.springframework.util.Assert;
 
-import java.time.LocalDateTime;
+import java.io.ByteArrayOutputStream;
+import java.time.*;
 import java.util.List;
+import java.util.NoSuchElementException;
 
 
 @Service
@@ -87,6 +93,82 @@ public class ScheduleServiceImpl implements ScheduleService {
             throw new HttpBadRequest("This bus already has a schedule at the same departure time");
         }
     }
+
+    @Override
+    public byte[] exportSchedulesExcel(LocalDate from, LocalDate to) {
+        Assert.notNull(from, "from must not be null");
+        Assert.notNull(to, "to must not be null");
+        if (from.isAfter(to)) {
+            throw new HttpBadRequest("Start date must be before or equal to end date");
+        }
+
+        if (from.isBefore(LocalDate.now().minusYears(1))) {
+            throw new HttpBadRequest("Start date cannot be more than 1 year ago");
+        }
+
+        if (to.isAfter(LocalDate.now().plusYears(1))) {
+            throw new HttpBadRequest("End date cannot be more than 1 year in the future");
+        }
+
+        if (Duration.between(from.atStartOfDay(), to.atTime(LocalTime.MAX)).toDays() > 365) {
+            throw new HttpBadRequest("Export time range cannot exceed 365 days");
+        }
+
+        LocalDateTime start = from.atStartOfDay();
+        LocalDateTime end = to.atTime(LocalTime.MAX);
+
+        List<ExportScheduleRow> rows = scheduleRepo.findExportRows(start, end);
+
+        if (rows.isEmpty()) {
+            throw new NoSuchElementException("No data to export in the selected time range");
+        }
+
+        try (Workbook wb = new XSSFWorkbook(); ByteArrayOutputStream bos = new ByteArrayOutputStream()) {
+            Sheet sheet = wb.createSheet("Schedules");
+
+            CellStyle headerStyle = wb.createCellStyle();
+            Font headerFont = wb.createFont();
+            headerFont.setBold(true);
+            headerStyle.setFont(headerFont);
+            headerStyle.setAlignment(HorizontalAlignment.CENTER);
+
+            CellStyle dateTimeStyle = wb.createCellStyle();
+            CreationHelper helper = wb.getCreationHelper();
+            // Excel datetime format
+            short df = helper.createDataFormat().getFormat("yyyy-mm-dd hh:mm");
+            dateTimeStyle.setDataFormat(df);
+
+            Row header = sheet.createRow(0);
+            String[] headers = {"Route", "Company", "Departure Time"};
+            for (int i = 0; i < headers.length; i++) {
+                Cell cell = header.createCell(i);
+                cell.setCellValue(headers[i]);
+                cell.setCellStyle(headerStyle);
+            }
+
+            int r = 1;
+            for (ExportScheduleRow item : rows) {
+                Row row = sheet.createRow(r++);
+                row.createCell(0).setCellValue(item.getRouteName());
+                row.createCell(1).setCellValue(item.getCompanyName());
+
+                Cell timeCell = row.createCell(2);
+                // default uses system default zone
+                ZonedDateTime zdt = item.getDepartureTime().atZone(ZoneId.systemDefault());
+                timeCell.setCellValue(java.util.Date.from(zdt.toInstant()));
+                timeCell.setCellStyle(dateTimeStyle);
+            }
+
+            sheet.createFreezePane(0, 1);
+            for (int i = 0; i < headers.length; i++) sheet.autoSizeColumn(i);
+
+            wb.write(bos);
+            return bos.toByteArray();
+        } catch (Exception e) {
+            throw new RuntimeException("Excel export failed", e);
+        }
+    }
+
 
     // helpers -----------------
 

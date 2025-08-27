@@ -1,12 +1,15 @@
 package com.ra.base_spring_boot.repository.schedule;
 
+import com.ra.base_spring_boot.dto.response.schedule.ExportScheduleRow;
 import com.ra.base_spring_boot.model.entity.Schedule;
 import com.ra.base_spring_boot.model.enums.ScheduleStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
+import java.util.List;
 
 public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
     @Query("""
@@ -19,4 +22,25 @@ public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
                           LocalDateTime departure,
                           LocalDateTime arrival,
                           Collection<ScheduleStatus> activeStatuses); //check trùng lịch
+
+    @Query("""
+                select new com.ra.base_spring_boot.dto.response.schedule.ExportScheduleRow(
+                    concat(ds.name, ' \u2192 ', ar.name),
+                    c.companyName,
+                    s.departureTime
+                )
+                from Schedule s
+                join s.route r
+                join r.departureStation ds
+                join r.arrivalStation ar
+                join s.bus b
+                join b.company c
+                where s.departureTime between :from and :to
+                order by s.departureTime asc
+            """)
+    List<ExportScheduleRow> findExportRows(
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to
+    );
+
 }
