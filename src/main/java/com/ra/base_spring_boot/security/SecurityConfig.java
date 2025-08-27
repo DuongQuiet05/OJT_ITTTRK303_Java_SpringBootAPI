@@ -70,6 +70,9 @@ public class SecurityConfig {
                                 //payment providers
                                 "/api/payment-providers",
 
+                                // bus-reviews
+                                "/api/bus-reviews/list/**",
+
 
                                 // swagger
                                 "/v3/api-docs/**",
