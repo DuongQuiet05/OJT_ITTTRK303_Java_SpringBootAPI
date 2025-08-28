@@ -88,5 +88,10 @@ public class StationController {
         return stationService.getStationById(id);
     }
 
+    @Operation(summary = "Delete station")
+    @GetMapping("/delete/{id}")
+    public ApiResponse<Void> deleteStation(@PathVariable Integer id) {
+        return stationService.deleteStationById(id);
+    }
 
 }

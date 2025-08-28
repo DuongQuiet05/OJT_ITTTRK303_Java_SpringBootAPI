@@ -169,6 +169,14 @@ public class StationServiceImpl implements StationService {
         return ApiResponse.success(mapToDto(s), "Station detail");
     }
 
+    @Override
+    public ApiResponse<Void> deleteStationById(Integer id) {
+        Station s = stationRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Station not found"));
+        s.setStatus(StationStatus.DISABLED);
+        stationRepo.save(s);
+        return ApiResponse.success(null,"Delete station successfully");
+    }
 
 
     // helper--------------------
