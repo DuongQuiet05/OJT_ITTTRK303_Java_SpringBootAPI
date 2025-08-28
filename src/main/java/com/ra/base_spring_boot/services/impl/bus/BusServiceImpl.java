@@ -251,6 +251,14 @@ public class BusServiceImpl implements BusService {
         return ApiResponse.success(result, "Bus list");
     }
 
+    @Override
+    public ApiResponse<Void> deleteBus(Integer id) {
+        Bus bus = busRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Bus not found"));
+        bus.setStatus(BusStatus.DISABLED);
+        busRepo.save(bus);
+        return ApiResponse.success(null, "Bus disabled successfully");
+    }
 
 
     // helper ---------------------------------------------------------------------------------

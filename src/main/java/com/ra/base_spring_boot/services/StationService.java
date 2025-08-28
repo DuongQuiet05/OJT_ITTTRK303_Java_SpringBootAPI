@@ -16,4 +16,5 @@ public interface StationService {
     ApiResponse<PaginationResponse<StationResponseDTO>> listStations(int page, int size, String sort, String keyword, StationStatus status);
 
     ApiResponse<StationResponseDTO> getStationById(Integer id);
+    ApiResponse<Void>  deleteStationById(Integer id);
 }
