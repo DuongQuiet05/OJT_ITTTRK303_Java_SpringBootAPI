@@ -41,9 +41,9 @@ public class RouteController {
         return routeService.getRouteById(id);
     }
 
+    @DeleteMapping("/{id}")
     @Operation(summary = "Delete route detail")
-    @GetMapping("/delete/{id}")
-    public ApiResponse<Void> DeleteRoute(@PathVariable Integer id) {
+    public ApiResponse<Void> deleteRoute(@PathVariable Integer id) {
         return routeService.deleteRouteById(id);
     }
 

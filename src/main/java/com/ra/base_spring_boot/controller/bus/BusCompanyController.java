@@ -83,8 +83,8 @@ public class BusCompanyController {
         return busCompanyService.getBusCompanyById(id);
     }
 
-    @Operation(summary = "Delete bus company")
-    @GetMapping("/delete/{id}")
+    @Operation(summary = "Delete a bus company (soft delete, set status = INACTIVE)")
+    @DeleteMapping("/{id}")
     public ApiResponse<Void> deleteBusCompany(@PathVariable Integer id) {
         return busCompanyService.deleteBusCompany(id);
     }

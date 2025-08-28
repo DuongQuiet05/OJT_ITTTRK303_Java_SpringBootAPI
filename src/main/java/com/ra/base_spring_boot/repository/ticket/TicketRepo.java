@@ -12,6 +12,7 @@ import java.util.Collection;
 import java.util.List;
 
 public interface TicketRepo extends JpaRepository<Ticket, Integer> {
+    Ticket findTicketBySeat_Id(Integer seatId);
     @Query("select (count(t)>0) from Ticket t where t.schedule.id=:sid and t.seat.id=:seatId and t.status='PAID'")
     boolean existsPaid(@Param("sid") Integer scheduleId, @Param("seatId") Integer seatId);
 

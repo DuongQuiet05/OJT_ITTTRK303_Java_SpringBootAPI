@@ -44,4 +44,12 @@ public class SeatController {
         ApiResponse<SeatResponseDTO> res = seatService.createSeat(busId, req);
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
+    @Operation(summary = "Delete a seat (admin)")
+    @DeleteMapping("/{seatId}")
+    public ApiResponse<Void> deleteSeat(
+            @PathVariable Integer seatId
+    ) {
+        return seatService.deleteSeat(seatId);
+    }
+
 }
