@@ -6,4 +6,6 @@ import com.ra.base_spring_boot.dto.response.policy.CancellationPolicyDTO;
 
 public interface CancellationPolicyService {
     ApiResponse<CancellationPolicyDTO> createPolicy(CreateCancellationPolicyRequest req);
+    ApiResponse<Void>deletePolicy(Integer id);
+
 }

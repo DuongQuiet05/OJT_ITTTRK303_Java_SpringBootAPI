@@ -45,6 +45,14 @@ public class CancellationPolicyServiceImpl implements CancellationPolicyService 
         }
     }
 
+    @Override
+    public ApiResponse<Void> deletePolicy(Integer id) {
+        CancellationPolicy c = policyRepo.findById(id).orElseThrow(() -> new NoSuchElementException("Cancellation Policy not found"));
+        c.setStatus(CancellationPolicyStatus.DISABLED);
+        policyRepo.save(c);
+        return ApiResponse.success(null, "Policy deleted successfully");
+    }
+
 
 //    @Transactional
 //    public ApiResponse<Void> assignPolicy(Integer policyId, PolicyScope scope, Integer targetId) {
