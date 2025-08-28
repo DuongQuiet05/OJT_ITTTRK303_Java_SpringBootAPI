@@ -5,7 +5,6 @@ import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.seat.SeatResponseDTO;
 import com.ra.base_spring_boot.model.enums.SeatStatus;
-import jakarta.validation.Valid;
 
 public interface SeatService {
     ApiResponse<PaginationResponse<SeatResponseDTO>> listSeatsByBus(
@@ -13,5 +12,6 @@ public interface SeatService {
     );
 
     ApiResponse<SeatResponseDTO> createSeat(Integer busId, CreateSeatRequest req);
+
 }
 

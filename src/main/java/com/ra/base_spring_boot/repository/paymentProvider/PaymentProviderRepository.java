@@ -20,5 +20,8 @@ public interface PaymentProviderRepository extends JpaRepository<PaymentProvider
 
     @Query("SELECT p FROM PaymentProvider p WHERE LOWER(p.providerName) LIKE LOWER(CONCAT('%', :kw, '%')) AND p.status = :status")
     Page<PaymentProvider> searchByNameAndStatus(@Param("kw") String keyword, @Param("status") PaymentProviderStatus status, Pageable pageable);
+
+    @Query("select pp from PaymentProvider pp where pp.id=:id and pp.status='ENABLED'")
+    Optional<PaymentProvider> findEnabledById(@Param("id") Integer id);
 }
 

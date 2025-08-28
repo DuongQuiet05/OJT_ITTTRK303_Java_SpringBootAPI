@@ -1,6 +1,5 @@
 package com.ra.base_spring_boot.services.impl;
 
-import com.ra.base_spring_boot.dto.request.banner.CreateBannerRequest;
 import com.ra.base_spring_boot.dto.request.seat.CreateSeatRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
@@ -13,11 +12,13 @@ import com.ra.base_spring_boot.model.entity.Seat;
 import com.ra.base_spring_boot.model.enums.SeatStatus;
 import com.ra.base_spring_boot.model.enums.SeatType;
 import com.ra.base_spring_boot.repository.bus.BusRepo;
+import com.ra.base_spring_boot.repository.schedule.ScheduleRepo;
 import com.ra.base_spring_boot.repository.seat.SeatRepo;
+import com.ra.base_spring_boot.repository.ticket.TicketHoldRepo;
+import com.ra.base_spring_boot.repository.ticket.TicketRepo;
 import com.ra.base_spring_boot.services.SeatService;
 import com.ra.base_spring_boot.validate.ValidDisplayList;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,10 @@ public class SeatServiceImpl implements SeatService {
     private final SeatRepo seatRepo;
     private final BusRepo busRepo;
     private final ValidDisplayList validDisplayList;
+    private final ScheduleRepo scheduleRepo;
+    private final TicketRepo ticketRepo;
+    private final TicketHoldRepo ticketHoldRepo;
+
 
     @Override
     public ApiResponse<PaginationResponse<SeatResponseDTO>> listSeatsByBus(
@@ -139,6 +144,7 @@ public class SeatServiceImpl implements SeatService {
             throw new HttpBadRequest("Seat number already exists in this bus");
         }
     }
+
 
 
     // helper --------------------------------------

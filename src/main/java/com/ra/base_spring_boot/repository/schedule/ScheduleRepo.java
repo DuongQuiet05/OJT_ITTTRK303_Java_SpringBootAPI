@@ -10,6 +10,7 @@ import org.springframework.data.repository.query.Param;
 import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
     @Query("""
@@ -43,4 +44,7 @@ public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
             @Param("to") LocalDateTime to
     );
 
+
+    @Query("select s from Schedule s where s.id=:id and s.status='OPEN'")
+    Optional<Schedule> findOpenById(@Param("id") Integer id);
 }

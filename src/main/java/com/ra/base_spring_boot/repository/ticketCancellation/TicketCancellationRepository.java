@@ -10,4 +10,5 @@ import java.util.Optional;
 
 public interface TicketCancellationRepository extends JpaRepository<TicketCancellation, Integer> {
     Page<TicketCancellation> findByReasonContainingIgnoreCase(String keyword, Pageable pageable);
+    Optional<TicketCancellation> findByTicket_Id(Integer ticketId);
 }

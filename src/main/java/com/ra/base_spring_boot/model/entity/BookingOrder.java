@@ -3,6 +3,10 @@ package com.ra.base_spring_boot.model.entity;
 import com.ra.base_spring_boot.model.BaseObject;
 import com.ra.base_spring_boot.model.enums.OrderStatus;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
@@ -12,6 +16,10 @@ import java.util.Set;
 
 @Entity
 @Table(name = "booking_order")
+@NoArgsConstructor
+@AllArgsConstructor
+@Setter
+@Getter
 public class BookingOrder extends BaseObject {
     @ManyToOne(optional = false)
     @JoinColumn(name = "account_id")
