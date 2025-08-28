@@ -56,7 +56,7 @@ public class TicketServiceImpl implements TicketService {
             throw new HttpBadRequest("Account is not active");
         }
 
-        //  Validate schedule
+        // lịch trình có mở không?
         Schedule sch = scheduleRepo.findOpenById(req.getScheduleId())
                 .orElseThrow(() -> new HttpBadRequest("Schedule not open or not found"));
         LocalDateTime now = LocalDateTime.now();
@@ -64,34 +64,44 @@ public class TicketServiceImpl implements TicketService {
         LocalDateTime candidate = now.plusMinutes(PAYMENT_TTL);
         LocalDateTime expiresAt = candidate.isBefore(cutoffAt) ? candidate : cutoffAt;
 
+        // nếu đặt vé quá sát thời gian thanh toán sẽ không đử thời gian
         if (!expiresAt.isAfter(now.plusSeconds(60))) {
             throw new HttpBadRequest("Not enough time to complete payment before cutoff");
         }
 
+        // hết thời gian đặt vé quy định
         if (!now.isBefore(sch.getDepartureTime().minusMinutes(CUT_OFF_MIN))) {
             throw new HttpBadRequest("Booking closed (cutoff reached)");
         }
 
-        // Validate seats
+        // ghế đó có tồn tại không?
         if (req.getSeatIds() == null || req.getSeatIds().isEmpty()) {
             throw new HttpBadRequest("Seat list is empty");
         }
         for (Integer seatId : req.getSeatIds()) {
+            // ghế đó có bị dísabled không?
             if (!seatRepo.isSeatUsableOnBus(seatId, sch.getBus().getId())) {
                 throw new HttpBadRequest("Seat " + seatId + " not available on this bus");
             }
+
+            // ghế đó đã được đặt chưa?
             if (ticketRepo.existsPaid(sch.getId(), seatId)) {
                 throw new HttpBadRequest("Seat " + seatId + " already sold");
             }
-            boolean pending = ticketRepo.existsPendingAlive(sch.getId(), seatId, now);
+
+            if (ticketRepo.existsPendingAlive(sch.getId(), seatId, now)) {
+                throw new HttpBadRequest("Seat " + seatId + " is being held");
+            }
+
         }
 
+        // khi đặt nhiều ghế không được đặt trùng ghế
         Set<Integer> uniq = new HashSet<>(req.getSeatIds());
         if (uniq.size() != req.getSeatIds().size()) {
             throw new HttpBadRequest("Duplicated seatIds in request");
         }
 
-        //  Provider (nếu ONLINE)
+        //  nếu thanh toán online thì bắt buộc cần chọn payment provider
         PaymentProvider provider = null;
         if (req.getPaymentMethod() == PaymentMethod.ONLINE) {
             if (req.getPaymentProviderId() == null) {

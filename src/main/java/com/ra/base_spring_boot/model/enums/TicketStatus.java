@@ -6,3 +6,6 @@ public enum TicketStatus {PENDING, // đặt tạm kiểu giữ ghế và có th
     EXPIRED, // nếu hết hạn giữ ghế
     REFUNDED // trạng thái sau của cancelled nếu đã hoàn tiền thành công.
 }
+/*
+*
+* */

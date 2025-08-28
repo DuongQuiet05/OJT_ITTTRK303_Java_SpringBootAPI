@@ -122,6 +122,7 @@ VALUES (1, NOW(), 'Sai Gon station', 'https://picsum.photos/seed/st1/400/200', '
 -- Futa Bus hoạt động tại Sài Gòn, Cần Thơ, Đà Nẵng
 INSERT INTO company_station (company_id, station_id)
 VALUES (1, 1), -- Futa Bus - Sai Gon
+        (1, 2),
        (1, 4), -- Futa Bus - Can Tho
        (1, 3);
 -- Futa Bus - Da Nang

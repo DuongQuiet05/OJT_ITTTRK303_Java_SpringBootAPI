@@ -22,7 +22,7 @@ public class TicketStatusHistory extends BaseObject {
     @JoinColumn(name = "ticket_id")
     private Ticket ticket;
     @Enumerated(EnumType.STRING)
-    @Column(name = "old_status", nullable = false)
+    @Column(name = "old_status")
     private TicketStatus oldStatus;
     @Enumerated(EnumType.STRING)
     @Column(name = "new_status", nullable = false)
