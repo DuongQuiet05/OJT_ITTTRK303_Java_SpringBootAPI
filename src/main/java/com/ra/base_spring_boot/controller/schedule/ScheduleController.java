@@ -2,7 +2,11 @@ package com.ra.base_spring_boot.controller.schedule;
 
 import com.ra.base_spring_boot.dto.request.schedule.CreateScheduleRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
 import com.ra.base_spring_boot.dto.response.schedule.ScheduleResponseDTO;
+import com.ra.base_spring_boot.model.enums.RouteStatus;
+import com.ra.base_spring_boot.model.enums.ScheduleStatus;
 import com.ra.base_spring_boot.services.ScheduleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -27,6 +31,18 @@ import java.time.LocalDate;
 public class ScheduleController {
 
     private final ScheduleService scheduleService;
+
+    @Operation(summary = "List Schedule")
+    @GetMapping
+    public ApiResponse<PaginationResponse<ScheduleResponseDTO>> listSchedule(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "OPEN") ScheduleStatus status
+    ) {
+        return scheduleService.listSchedule(page, size, sort, keyword, status);
+    }
 
     @PostMapping("/create")
     @Operation(summary = "Create schedule (admin)")

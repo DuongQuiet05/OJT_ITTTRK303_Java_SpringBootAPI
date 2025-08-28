@@ -2,7 +2,10 @@ package com.ra.base_spring_boot.repository.schedule;
 
 import com.ra.base_spring_boot.dto.response.schedule.ExportScheduleRow;
 import com.ra.base_spring_boot.model.entity.Schedule;
+import com.ra.base_spring_boot.model.enums.RouteStatus;
 import com.ra.base_spring_boot.model.enums.ScheduleStatus;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -47,4 +50,30 @@ public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
 
     @Query("select s from Schedule s where s.id=:id and s.status='OPEN'")
     Optional<Schedule> findOpenById(@Param("id") Integer id);
+    @Query("SELECT s FROM Schedule s " +
+            "WHERE (:kw IS NULL OR " +
+            "LOWER(s.route.departureStation.name) LIKE :kw OR " +
+            "LOWER(s.route.arrivalStation.name) LIKE :kw OR " +
+            "LOWER(s.bus.company.companyName) LIKE :kw) ")
+    Page<Schedule> findByKeyword(@Param("kw") String kw, Pageable pageable);
+
+    @Query("SELECT s FROM Schedule s " +
+            "WHERE s.status = :status " +
+            "AND (:kw IS NULL OR " +
+            "LOWER(s.route.departureStation.name) LIKE :kw OR " +
+            "LOWER(s.route.arrivalStation.name) LIKE :kw OR " +
+            "LOWER(s.bus.company.companyName) LIKE :kw)")
+    Page<Schedule> findByStatusAndKeyword(@Param("status") ScheduleStatus status,
+                                          @Param("kw") String kw,
+                                          Pageable pageable);
+
+    @Query("SELECT s FROM Schedule s " +
+            "WHERE s.status IN :statuses " +
+            "AND (:kw IS NULL OR " +
+            "LOWER(s.route.departureStation.name) LIKE :kw OR " +
+            "LOWER(s.route.arrivalStation.name) LIKE :kw OR " +
+            "LOWER(s.bus.company.companyName) LIKE :kw)")
+    Page<Schedule> findByStatusesAndKeyword(@Param("statuses") List<ScheduleStatus> statuses,
+                                            @Param("kw") String kw,
+                                            Pageable pageable);
 }

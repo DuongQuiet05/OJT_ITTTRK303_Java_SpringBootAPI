@@ -2,6 +2,9 @@ package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.request.schedule.CreateScheduleRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
 import com.ra.base_spring_boot.dto.response.schedule.ExportScheduleRow;
 import com.ra.base_spring_boot.dto.response.schedule.ScheduleResponseDTO;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
@@ -13,11 +16,19 @@ import com.ra.base_spring_boot.repository.route.RouteRepo;
 import com.ra.base_spring_boot.repository.schedule.ScheduleRepo;
 import com.ra.base_spring_boot.repository.seat.SeatRepo;
 import com.ra.base_spring_boot.services.ScheduleService;
+import com.ra.base_spring_boot.validate.ValidDisplayList;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.Assert;
 
@@ -37,6 +48,7 @@ public class ScheduleServiceImpl implements ScheduleService {
     private final ScheduleRepo scheduleRepo;
     private final SeatRepo seatRepo;
     private final BusCompanyStationRepo companyStationRepo;
+    private final ValidDisplayList validDisplayList;
 
     @Override
     @Transactional
@@ -169,6 +181,61 @@ public class ScheduleServiceImpl implements ScheduleService {
         }
     }
 
+    @Override
+    public ApiResponse<PaginationResponse<ScheduleResponseDTO>> listSchedule(
+            int page, int size, String sort, String keyword, ScheduleStatus status) {
+
+        validDisplayList.validPage(page, size, (int) routeRepo.count());
+        String sortDir = (sort == null || sort.isBlank()) ? "asc" : sort.trim().toLowerCase();
+        validDisplayList.validSort(sortDir);
+
+        Sort sortSpec = sortDir.equals("desc")
+                ? Sort.by("createdAt").descending()
+                : Sort.by("createdAt").ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sortSpec);
+
+        Page<Schedule> schedulesPage;
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        String kw = hasKeyword ? keyword.trim() : null;
+        if (isAdmin()) {
+            if (status != null) {
+                schedulesPage = scheduleRepo.findByStatusAndKeyword(status, kw, pageable);
+            } else {
+                schedulesPage = scheduleRepo.findByKeyword(kw, pageable);
+            }
+        } else {
+
+            List<ScheduleStatus> allowedStatuses = List.of(ScheduleStatus.OPEN, ScheduleStatus.CLOSED);
+            if (status != null) {
+                if (!allowedStatuses.contains(status)) {
+                    throw new HttpBadRequest("You cannot view schedules with status " + status);
+                }
+                schedulesPage = scheduleRepo.findByStatusAndKeyword(status, kw, pageable);
+            } else {
+                schedulesPage = scheduleRepo.findByStatusesAndKeyword(allowedStatuses, kw, pageable);
+            }
+        }
+
+        List<ScheduleResponseDTO> items = schedulesPage.getContent()
+                .stream()
+                .map(this::mapToResp)
+                .toList();
+
+        PaginationDTO pagination = PaginationDTO.builder()
+                .currentPage(page)
+                .pageSize(size)
+                .totalPages(schedulesPage.getTotalPages() == 0 ? 1 : schedulesPage.getTotalPages())
+                .totalItems(schedulesPage.getTotalElements())
+                .build();
+
+        PaginationResponse<ScheduleResponseDTO> result = PaginationResponse.<ScheduleResponseDTO>builder()
+                .items(items)
+                .pagination(pagination)
+                .build();
+
+        return ApiResponse.success(result, "Schedule list");
+    }
 
     // helpers -----------------
 
@@ -224,5 +291,14 @@ public class ScheduleServiceImpl implements ScheduleService {
         dto.setAvailableSeat(s.getAvailableSeat());
         dto.setStatus(s.getStatus());
         return dto;
+    }
+    private boolean isAdmin() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null) return false;
+        for (GrantedAuthority a : auth.getAuthorities()) {
+            String r = a.getAuthority();
+            if ("ROLE_ADMIN".equals(r) || "ADMIN".equals(r)) return true;
+        }
+        return false;
     }
 }
