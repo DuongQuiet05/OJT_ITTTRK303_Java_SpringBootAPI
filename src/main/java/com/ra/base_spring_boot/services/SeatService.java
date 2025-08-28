@@ -13,5 +13,6 @@ public interface SeatService {
     );
 
     ApiResponse<SeatResponseDTO> createSeat(Integer busId, CreateSeatRequest req);
+    ApiResponse<Void> deleteSeat(Integer id);
 }
 

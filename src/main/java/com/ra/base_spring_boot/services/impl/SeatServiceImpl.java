@@ -1,6 +1,5 @@
 package com.ra.base_spring_boot.services.impl;
 
-import com.ra.base_spring_boot.dto.request.banner.CreateBannerRequest;
 import com.ra.base_spring_boot.dto.request.seat.CreateSeatRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
@@ -10,14 +9,16 @@ import com.ra.base_spring_boot.exception.HttpBadRequest;
 import com.ra.base_spring_boot.exception.HttpForbiden;
 import com.ra.base_spring_boot.model.entity.Bus;
 import com.ra.base_spring_boot.model.entity.Seat;
+import com.ra.base_spring_boot.model.entity.Ticket;
 import com.ra.base_spring_boot.model.enums.SeatStatus;
 import com.ra.base_spring_boot.model.enums.SeatType;
+import com.ra.base_spring_boot.model.enums.TicketStatus;
 import com.ra.base_spring_boot.repository.bus.BusRepo;
 import com.ra.base_spring_boot.repository.seat.SeatRepo;
+import com.ra.base_spring_boot.repository.ticket.TicketRepo;
 import com.ra.base_spring_boot.services.SeatService;
 import com.ra.base_spring_boot.validate.ValidDisplayList;
 import jakarta.transaction.Transactional;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ public class SeatServiceImpl implements SeatService {
     private final SeatRepo seatRepo;
     private final BusRepo busRepo;
     private final ValidDisplayList validDisplayList;
+    private final TicketRepo ticketRepo;
 
     @Override
     public ApiResponse<PaginationResponse<SeatResponseDTO>> listSeatsByBus(
@@ -139,6 +141,28 @@ public class SeatServiceImpl implements SeatService {
             throw new HttpBadRequest("Seat number already exists in this bus");
         }
     }
+
+    @Override
+    public ApiResponse<Void> deleteSeat(Integer id) {
+        Seat seat = seatRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Seat not found"));
+
+        if (seat.getStatus() != SeatStatus.AVAILABLE) {
+            throw new HttpForbiden("You are not allowed to delete this seat");
+        }
+
+        Ticket ticket = ticketRepo.findTicketBySeat_Id(id);
+        if (ticket != null &&
+                (ticket.getStatus() == TicketStatus.PENDING || ticket.getStatus() == TicketStatus.PAID)) {
+            throw new HttpForbiden("You are not allowed to delete this seat");
+        }
+
+        seat.setStatus(SeatStatus.DISABLED);
+        seatRepo.save(seat);
+
+        return ApiResponse.success(null, "Seat deleted successfully");
+    }
+
 
 
     // helper --------------------------------------

@@ -43,7 +43,7 @@ public class BusController {
     }
 
     @Operation(summary = "Delete bus (admin)")
-    @PutMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse<Void>> deleteBus(
             @PathVariable Integer id
     ) {

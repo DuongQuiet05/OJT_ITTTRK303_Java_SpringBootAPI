@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.model.enums;
 
-public enum TicketStatus {PENDING, // đặt tạm kiểu giữ ghế và có thời hạn, hết hạn tự động làm mới lại
+public enum TicketStatus {
+    PENDING, // đặt tạm kiểu giữ ghế và có thời hạn, hết hạn tự động làm mới lại
     PAID, // nếu user trả tiền rồi
     CANCELLED, // nếu user hủy và chưa hoàn tiền
     EXPIRED, // nếu hết hạn giữ ghế

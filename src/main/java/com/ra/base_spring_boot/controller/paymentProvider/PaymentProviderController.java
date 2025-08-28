@@ -10,6 +10,7 @@ import com.ra.base_spring_boot.services.PaymentProviderService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -41,9 +42,11 @@ public class PaymentProviderController {
         return paymentProviderService.create(dto);
     }
 
-    @DeleteMapping("/delete/{id}")
+    @DeleteMapping("/{id}")
     @Operation(summary = "Delete provider (admin)")
-    public ApiResponse<Void> deleteProvider(@PathVariable Integer id) {
-        return paymentProviderService.delete(id);
+    public ResponseEntity<Void> deleteProvider(@PathVariable Integer id) {
+        paymentProviderService.delete(id);
+        return ResponseEntity.noContent().build();
     }
+
 }
