@@ -41,6 +41,12 @@ public class RouteController {
         return routeService.getRouteById(id);
     }
 
+    @Operation(summary = "Delete route detail")
+    @GetMapping("/delete/{id}")
+    public ApiResponse<Void> DeleteRoute(@PathVariable Integer id) {
+        return routeService.deleteRouteById(id);
+    }
+
     @Operation(summary = "Create new route (admin)")
     @PostMapping("/create")
     public ResponseEntity<ApiResponse<RouteResponseDTO>> createRoute(
