@@ -99,8 +99,8 @@ public class AuthServiceImpl implements AuthService {
             throw new HttpBadRequest("Email or password is incorrect");
         }
 
-        if (acc.getStatus() != AccountStatus.ACTIVE) {
-            throw new HttpForbiden("Account is locked or not activated");
+        if (acc.getStatus() == AccountStatus.BLOCKED) {
+            throw new HttpForbiden("Account is locked");
         }
 
 

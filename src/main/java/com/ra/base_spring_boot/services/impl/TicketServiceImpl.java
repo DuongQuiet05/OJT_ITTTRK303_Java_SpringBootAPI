@@ -36,7 +36,6 @@ public class TicketServiceImpl implements TicketService {
     private final ScheduleRepo scheduleRepo;
     private final SeatRepo seatRepo;
     private final TicketRepo ticketRepo;
-    private final TicketHoldRepo holdRepo;
     private final TicketSnapshotRepo snapshotRepo;
     private final BookingOrderRepo orderRepo;
     private final BookingOrderItemRepo orderItemRepo;
@@ -85,10 +84,6 @@ public class TicketServiceImpl implements TicketService {
                 throw new HttpBadRequest("Seat " + seatId + " already sold");
             }
             boolean pending = ticketRepo.existsPendingAlive(sch.getId(), seatId, now);
-            boolean held = holdRepo.existsBySchedule_IdAndSeat_IdAndExpiresAtAfter(sch.getId(), seatId, now);
-            if (pending || held) {
-                throw new HttpBadRequest("Seat " + seatId + " is temporarily held");
-            }
         }
 
         Set<Integer> uniq = new HashSet<>(req.getSeatIds());
@@ -135,7 +130,7 @@ public class TicketServiceImpl implements TicketService {
             } catch (DataIntegrityViolationException ex) {
                 throw new HttpBadRequest("Seat " + seatId + " was just taken by someone else");
             }
-            logHistory(t, null, TicketStatus.PENDING, account.getEmail(), "create pending ticket");
+            logHistory(t, TicketStatus.PENDING, TicketStatus.PENDING, account.getEmail(), "create pending ticket");
 
             created.add(t);
             total += t.getPrice();
@@ -150,8 +145,6 @@ public class TicketServiceImpl implements TicketService {
             snap.setArrivalStationIdSnapshot(sch.getRoute().getArrivalStation().getId());
             snap.setPriceSnapshot(t.getPrice());
             snapshotRepo.save(snap);
-
-            holdRepo.deleteByScheduleAndSeat(sch.getId(), seatId);
         }
 
         // Order nếu nhiều vé

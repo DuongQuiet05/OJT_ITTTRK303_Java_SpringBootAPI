@@ -12,10 +12,7 @@ import com.ra.base_spring_boot.model.entity.Seat;
 import com.ra.base_spring_boot.model.enums.SeatStatus;
 import com.ra.base_spring_boot.model.enums.SeatType;
 import com.ra.base_spring_boot.repository.bus.BusRepo;
-import com.ra.base_spring_boot.repository.schedule.ScheduleRepo;
 import com.ra.base_spring_boot.repository.seat.SeatRepo;
-import com.ra.base_spring_boot.repository.ticket.TicketHoldRepo;
-import com.ra.base_spring_boot.repository.ticket.TicketRepo;
 import com.ra.base_spring_boot.services.SeatService;
 import com.ra.base_spring_boot.validate.ValidDisplayList;
 import jakarta.transaction.Transactional;
@@ -40,9 +37,7 @@ public class SeatServiceImpl implements SeatService {
     private final SeatRepo seatRepo;
     private final BusRepo busRepo;
     private final ValidDisplayList validDisplayList;
-    private final ScheduleRepo scheduleRepo;
-    private final TicketRepo ticketRepo;
-    private final TicketHoldRepo ticketHoldRepo;
+
 
 
     @Override
