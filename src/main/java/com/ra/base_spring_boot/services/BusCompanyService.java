@@ -16,4 +16,5 @@ public interface BusCompanyService {
             int page, int size, String sort, String keyword, BusCompanyStatus status);
 
     ApiResponse<BusCompanyResponseDTO> getBusCompanyById(Integer id);
+    ApiResponse<Void>  deleteBusCompany(Integer id);
 }

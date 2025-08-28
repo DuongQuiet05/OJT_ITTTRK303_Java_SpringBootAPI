@@ -83,6 +83,12 @@ public class BusCompanyController {
         return busCompanyService.getBusCompanyById(id);
     }
 
+    @Operation(summary = "Delete bus company")
+    @GetMapping("/delete/{id}")
+    public ApiResponse<Void> deleteBusCompany(@PathVariable Integer id) {
+        return busCompanyService.deleteBusCompany(id);
+    }
+
     @GetMapping("/list/{stationId}")
     @Operation(summary = "List bus company by station")
     public ResponseEntity<ApiResponse<PaginationResponse<CompanyStationItemDTO>>> list(

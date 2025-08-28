@@ -142,6 +142,14 @@ public class BusCompanyServiceImpl implements BusCompanyService {
         return ApiResponse.success(mapToResp(c), "Bus company detail");
     }
 
+    @Override
+    public ApiResponse<Void> deleteBusCompany(Integer id) {
+        BusCompany c = busCompanyRepo.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Bus company not found"));
+        c.setStatus(BusCompanyStatus.DISABLED);
+        busCompanyRepo.save(c);
+        return ApiResponse.success(null,"Bus company delete successfully");
+    }
 
 
     // helper ---------------------------------------------------------------
