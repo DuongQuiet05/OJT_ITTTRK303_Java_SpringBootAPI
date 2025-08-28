@@ -143,6 +143,15 @@ public class RouteServiceImpl implements RouteService {
         }
     }
 
+    @Override
+    public ApiResponse<Void> deleteRouteById(Integer id) {
+        Route r = routeRepo.findByIdWithStations(id)
+                .orElseThrow(() -> new NoSuchElementException("Route not found"));
+        r.setStatus(RouteStatus.DISABLED);
+        routeRepo.save(r);
+        return ApiResponse.success(null, "Route deleted successfully");
+    }
+
 
     //helper-----------------------------------------
 

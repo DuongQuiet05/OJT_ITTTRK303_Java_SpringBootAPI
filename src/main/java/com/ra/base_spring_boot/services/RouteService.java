@@ -13,4 +13,5 @@ public interface RouteService {
 
     ApiResponse<RouteResponseDTO> getRouteById(Integer id);
     ApiResponse<RouteResponseDTO> createRoute(CreateRouteRequest req);
+    ApiResponse<Void> deleteRouteById(Integer id);
 }
