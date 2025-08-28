@@ -15,4 +15,5 @@ public interface BusService {
 
     ApiResponse<PaginationResponse<BusResponseDTO>> listBuses(
             int page, int size, String sort, String keyword, BusStatus status);
+    ApiResponse<Void> deleteBus (Integer id);
 }

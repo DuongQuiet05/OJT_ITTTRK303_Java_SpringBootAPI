@@ -42,6 +42,15 @@ public class BusController {
         return ResponseEntity.ok(res);
     }
 
+    @Operation(summary = "Delete bus (admin)")
+    @PutMapping("/delete/{id}")
+    public ResponseEntity<ApiResponse<Void>> deleteBus(
+            @PathVariable Integer id
+    ) {
+        ApiResponse<Void> res = busService.deleteBus(id);
+        return ResponseEntity.ok(res);
+    }
+
 
     @Operation(summary = "List buses")
     @GetMapping
