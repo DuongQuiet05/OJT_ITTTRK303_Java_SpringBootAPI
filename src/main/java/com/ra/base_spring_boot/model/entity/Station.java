@@ -58,6 +58,7 @@ public class Station extends BaseObject {
     private Set<Route> departures = new HashSet<>();
 
     @OneToMany(mappedBy = "arrivalStation")
+
     private Set<Route> arrivals = new HashSet<>();
 
     @OneToMany(mappedBy = "station")
