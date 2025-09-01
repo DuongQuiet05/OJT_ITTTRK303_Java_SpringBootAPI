@@ -6,7 +6,5 @@ public enum TicketStatus {
     CANCELLED, // nếu user hủy và chưa hoàn tiền
     EXPIRED, // nếu hết hạn giữ ghế
     REFUNDED // trạng thái sau của cancelled nếu đã hoàn tiền thành công.
+    ,COMPLETED // hoàn thành chuyến đi
 }
-/*
-*
-* */

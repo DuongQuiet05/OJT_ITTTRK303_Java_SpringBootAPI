@@ -54,9 +54,6 @@ public class Ticket extends BaseObject {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    @Column(name = "expires_at")
-    private LocalDateTime expiresAt; // đã thêm
-
 
     @OneToMany(mappedBy = "ticket", orphanRemoval = false)
     private Set<Payment> payments = new HashSet<>();

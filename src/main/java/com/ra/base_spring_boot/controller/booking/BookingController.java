@@ -1,8 +1,8 @@
 package com.ra.base_spring_boot.controller.booking;
 
-import com.ra.base_spring_boot.dto.request.ticket.booking.BookingTicketRequest;
+import com.ra.base_spring_boot.dto.request.ticket.hold.BookingTicketRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
-import com.ra.base_spring_boot.dto.response.ticket.booking.BookingTicketResponseDTO;
+import com.ra.base_spring_boot.dto.response.ticket.hold.BookingHoldResponseDTO;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.TicketService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -26,7 +26,7 @@ public class BookingController {
 
     @PostMapping
     @Operation(summary = "Booking ticket")
-    public ResponseEntity<ApiResponse<BookingTicketResponseDTO>> book(@Valid @RequestBody BookingTicketRequest req, @AuthenticationPrincipal AccountPrincipal principal) {
+    public ResponseEntity<ApiResponse<BookingHoldResponseDTO>> book(@Valid @RequestBody BookingTicketRequest req, @AuthenticationPrincipal AccountPrincipal principal) {
         return ResponseEntity.ok(ticketService.book(req,principal));
     }
 }
