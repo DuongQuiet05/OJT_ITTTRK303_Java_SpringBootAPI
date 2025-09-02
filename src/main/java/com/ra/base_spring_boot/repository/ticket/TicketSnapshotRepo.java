@@ -5,7 +5,10 @@ import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularStationDTO;
 import com.ra.base_spring_boot.model.entity.TicketSnapshot;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 
 
@@ -56,7 +59,23 @@ public interface TicketSnapshotRepo extends JpaRepository<TicketSnapshot, Intege
         LIMIT 5
         """, nativeQuery = true)
         List<Object[]> findTop5CompaniesRaw();
-    }
+        @Query(value = "SELECT ts.* " +
+                "FROM ticket_snapshot ts " +
+                "JOIN station ds ON ts.departure_station_id_snapshot = ds.id " +
+                "JOIN station asn ON ts.arrival_station_id_snapshot = asn.id " +
+                "JOIN ticket t ON ts.ticket_id = t.id " +
+                "WHERE (:departureId IS NULL OR ds.id = :departureId) " +
+                "  AND (:arrivalId IS NULL OR asn.id = :arrivalId) " +
+                "  AND (:departureDate IS NULL OR DATE(t.departure_time) = :departureDate)",
+                nativeQuery = true)
+        List<TicketSnapshot> searchTickets(
+                @Param("departureId") Integer departureId,
+                @Param("arrivalId") Integer arrivalId,
+                @Param("departureDate") LocalDate departureDate
+        );
+
+
+}
 
 
 
