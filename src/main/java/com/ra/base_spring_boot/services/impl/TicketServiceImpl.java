@@ -45,6 +45,11 @@ public class TicketServiceImpl implements TicketService {
         Schedule schedule = scheduleRepo.findOpenById(req.getScheduleId()).orElseThrow(() -> new NoSuchElementException("Cannot find schedule with id = " + req.getScheduleId()));
 
         LocalDateTime now = LocalDateTime.now();
+
+        if (!schedule.getDepartureTime().isAfter(now)) {
+            throw new HttpBadRequest("Cannot booking because this schedule already departed");
+        }
+
         // dọn giữ ghế hết hạn
         ticketHoldRepo.deleteExpired(now);
 
@@ -149,8 +154,5 @@ public class TicketServiceImpl implements TicketService {
         return account;
     }
 
-//    private String genOrderCode(Integer accountId) {
-//        return "ORD-" + accountId + "-" + System.currentTimeMillis();
-//    }
 
 }

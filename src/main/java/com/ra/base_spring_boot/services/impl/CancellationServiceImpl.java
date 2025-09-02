@@ -1,8 +1,8 @@
-package com.ra.base_spring_boot.services;
+package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.request.ticket.cancel.CancelByScheduleRequest;
-import com.ra.base_spring_boot.dto.request.ticket.cancel.CancelByScheduleResponse;
-import com.ra.base_spring_boot.dto.request.ticket.cancel.CancelledTicketDTO;
+import com.ra.base_spring_boot.dto.response.ticket.cancel.CancelByScheduleResponse;
+import com.ra.base_spring_boot.dto.response.ticket.cancel.CancelledTicketDTO;
 import com.ra.base_spring_boot.dto.request.ticket.cancel.EffectivePolicy;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
@@ -20,11 +20,9 @@ import com.ra.base_spring_boot.repository.ticket.TicketHoldRepo;
 import com.ra.base_spring_boot.repository.ticket.TicketRepo;
 import com.ra.base_spring_boot.repository.ticketCancellation.TicketCancellationRepository;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
+import com.ra.base_spring_boot.services.CancellationService;
 import jakarta.transaction.Transactional;
-import lombok.Builder;
-import lombok.Getter;
 import lombok.RequiredArgsConstructor;
-import lombok.Setter;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -34,7 +32,7 @@ import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
-public class CancellationService {
+public class CancellationServiceImpl implements CancellationService {
 
     private final ScheduleRepo scheduleRepo;
     private final TicketHoldRepo ticketHoldRepo;
@@ -49,6 +47,7 @@ public class CancellationService {
 
     private static final int DEFAULT_CUTOFF_MIN = 30;
 
+    @Override
     @Transactional
     public ApiResponse<CancelByScheduleResponse> cancelBySchedule(
             CancelByScheduleRequest req, AccountPrincipal principal) {

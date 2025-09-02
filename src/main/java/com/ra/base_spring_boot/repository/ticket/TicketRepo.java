@@ -16,4 +16,12 @@ public interface TicketRepo extends JpaRepository<Ticket, Integer> {
     @Query("select (count(t)>0) from Ticket t where t.schedule.id=:sid and t.seat.id=:seatId and t.status='PAID'")
     boolean existsPaid(@Param("sid") Integer scheduleId, @Param("seatId") Integer seatId);
 
+    @Query("""
+ select t from Ticket t
+  where t.account.id = :accountId
+    and t.schedule.id = :scheduleId
+""")
+    List<Ticket> findByAccountAndScheduleForCancel(Integer accountId, Integer scheduleId);
+
+
 }

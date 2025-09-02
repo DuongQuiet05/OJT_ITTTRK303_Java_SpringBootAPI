@@ -8,6 +8,15 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Set;
 
 public interface PaymentRepo extends JpaRepository<Payment, Integer> {
+    @Query("select p from Payment p where p.ticket.id = :ticketId")
+    List<Payment> findByTicketId(Integer ticketId);
+
+    @Query("""
+        select p from Payment p
+         where p.order.id in :orderIds
+    """)
+    List<Payment> findByOrderIds(Set<Integer> orderIds);
 }

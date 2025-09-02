@@ -1,11 +1,9 @@
 package com.ra.base_spring_boot.services.impl;
 
-import com.ra.base_spring_boot.dto.request.ticket.pay.ConfirmCashPaymentRequest;
 import com.ra.base_spring_boot.dto.request.ticket.pay.CreatePaymentByScheduleRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.ticket.pay.*;
 import com.ra.base_spring_boot.exception.HttpBadRequest;
-import com.ra.base_spring_boot.exception.HttpForbiden;
 import com.ra.base_spring_boot.model.entity.*;
 import com.ra.base_spring_boot.model.enums.*;
 import com.ra.base_spring_boot.repository.account.AccountRepo;
@@ -187,7 +185,7 @@ public class PaymentServiceImpl implements PaymentService {
                     .build();
         }).toList();
 
-        // Invoice DTO (preview/lưu trữ bên khác nếu bạn có entity invoice)
+        // Invoice DTO
         InvoiceDTO invoice = InvoiceDTO.builder()
                 .invoiceCode("INV-PAY-" + payment.getId())
                 .subtotal(payment.getAmount())
@@ -218,7 +216,6 @@ public class PaymentServiceImpl implements PaymentService {
         return ApiResponse.success(resp, "Payment completed, tickets issued");
 
     }
-
 
 
     // ===== helpers =====

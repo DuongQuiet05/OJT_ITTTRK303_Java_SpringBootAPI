@@ -8,4 +8,5 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface BookingOrderItemRepo extends JpaRepository<BookingOrderItem, Integer> {
+    List<BookingOrderItem> findByOrderId(Integer id);
 }

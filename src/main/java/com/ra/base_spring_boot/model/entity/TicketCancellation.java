@@ -27,11 +27,6 @@ public class TicketCancellation extends BaseObject {
             foreignKey = @ForeignKey(name = "fk_ticketcancellation_account"))
     private Account canceledBy;
 
-//    @ManyToOne(optional = false)
-//    @JoinColumn(name = "policy_id", nullable = false,
-//            foreignKey = @ForeignKey(name = "fk_ticketcancellation_policy"))
-//    private CancellationPolicy policy;
-
     @Lob
     @Column(name = "reason", nullable = false)
     private String reason;
