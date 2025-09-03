@@ -45,7 +45,7 @@ public class SeatController {
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
     @Operation(summary = "Delete a seat (admin)")
-    @DeleteMapping("/{seatId}")
+    @DeleteMapping("/delete/{seatId}")
     public ApiResponse<Void> deleteSeat(
             @PathVariable Integer seatId
     ) {

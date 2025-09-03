@@ -2,7 +2,9 @@ package com.ra.base_spring_boot.controller.policy;
 
 import com.ra.base_spring_boot.dto.request.policy.CreateCancellationPolicyRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.policy.CancellationPolicyDTO;
+import com.ra.base_spring_boot.model.enums.CancellationPolicyStatus;
 import com.ra.base_spring_boot.services.CancellationPolicyService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,5 +36,17 @@ public class CancellationPolicyController {
             @PathVariable Integer id
     ) {
         return cancellationPolicyService.deletePolicy(id);
+    }
+
+    @Operation(summary = "List cancellation policies")
+    @GetMapping("/list")
+    public ApiResponse<PaginationResponse<CancellationPolicyDTO>> listPolicies(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort,
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false, defaultValue = "ENABLED") CancellationPolicyStatus status
+    ) {
+        return cancellationPolicyService.listPolicies(page, size, sort, keyword, status);
     }
 }

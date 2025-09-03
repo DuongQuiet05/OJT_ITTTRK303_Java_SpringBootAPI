@@ -76,6 +76,9 @@ public class SecurityConfig {
                                 //home
                                 "/api/home/**",
 
+                                //policy
+                                "/api/cancellation-policies/list",
+
 
                                 // swagger
                                 "/v3/api-docs/**",
@@ -114,9 +117,12 @@ public class SecurityConfig {
 
                                 //seat
                                 "/api/seats/create/**",
+                                "/api/seats/delete/**",
 
                                 // policy
                                 "/api/cancellation-policies/create",
+                                "/api/cancellation-policies/delete/**",
+
 
                                 // payment-provider
                                 "/api/payment-providers/create",
@@ -125,7 +131,9 @@ public class SecurityConfig {
 
                                 //schedule
                                 "/api/schedules/create",
-                                "/api/schedules/export/**"
+                                "/api/schedules/export/**",
+                                "/api/schedules/delete/**",
+                                "/api/schedules/update/**"
 
                         ).hasAuthority(RoleName.ROLE_ADMIN.name())
 
