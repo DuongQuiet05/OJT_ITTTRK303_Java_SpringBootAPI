@@ -4,7 +4,7 @@ spring:
   datasource:
     url: jdbc:mysql://localhost:3306/base_core
     username: root
-    password: 265205
+    password: 171205Duong@
   jooq:
     sql-dialect: org.hibernate.dialect.MySQL8Dialect
   jpa:

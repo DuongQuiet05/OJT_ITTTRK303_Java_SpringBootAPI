@@ -14,11 +14,7 @@ import com.ra.base_spring_boot.repository.payment.PaymentRepo;
 import com.ra.base_spring_boot.repository.policy.CancellationPolicyRepo;
 import com.ra.base_spring_boot.repository.policy.PolicyAssignmentRepo;
 import com.ra.base_spring_boot.repository.schedule.ScheduleRepo;
-import com.ra.base_spring_boot.repository.ticket.BookingOrderItemRepo;
-import com.ra.base_spring_boot.repository.ticket.BookingOrderRepo;
-import com.ra.base_spring_boot.repository.ticket.TicketHoldRepo;
-import com.ra.base_spring_boot.repository.ticket.TicketRepo;
-import com.ra.base_spring_boot.repository.ticketCancellation.TicketCancellationRepository;
+import com.ra.base_spring_boot.repository.ticket.*;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.CancellationService;
 import jakarta.transaction.Transactional;
@@ -40,10 +36,9 @@ public class CancellationServiceImpl implements CancellationService {
     private final BookingOrderRepo bookingOrderRepo;
     private final BookingOrderItemRepo bookingOrderItemRepo;
     private final PaymentRepo paymentRepo;
-    private final CancellationPolicyRepo policyRepo;
     private final PolicyAssignmentRepo policyAssignmentRepo;
-    private final TicketCancellationRepository ticketCancellationRepo;
     private final AccountRepo accountRepo;
+    private final TicketCancellationRepo ticketCancellationRepo;
 
     private static final int DEFAULT_CUTOFF_MIN = 30;
 

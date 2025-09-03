@@ -22,7 +22,7 @@ public class PaymentController {
 
     private final PaymentService paymentService;
 
-    @PostMapping("/online")
+    @PostMapping
     @Operation(summary = "Pay to ticket")
     public ApiResponse<CreatePaymentByScheduleResponse> createBySchedule(
             @RequestBody @Valid CreatePaymentByScheduleRequest req,
