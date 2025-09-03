@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.controller.schedule;
 
 import com.ra.base_spring_boot.dto.request.schedule.CreateScheduleRequest;
+import com.ra.base_spring_boot.dto.request.schedule.UpdateScheduleRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
@@ -49,6 +50,24 @@ public class ScheduleController {
     public ResponseEntity<ApiResponse<ScheduleResponseDTO>> create(
             @Valid @RequestBody CreateScheduleRequest req) {
         return ResponseEntity.ok(scheduleService.create(req));
+    }
+
+    @Operation(summary = "Update schedule")
+    @PutMapping("/update/{id}")
+    public ApiResponse<ScheduleResponseDTO> update(
+            @PathVariable Integer id,
+            @Valid @RequestBody UpdateScheduleRequest req
+    ) {
+        return scheduleService.update(id, req);
+    }
+
+    @Operation(summary = "Delete schedule ")
+    @DeleteMapping("/delete/{id}")
+    public ApiResponse<Void> delete(
+            @PathVariable Integer id,
+            @RequestParam(required = false) String reason
+    ) {
+        return scheduleService.delete(id, reason);
     }
 
 

@@ -1,6 +1,8 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.request.schedule.CreateScheduleRequest;
+import com.ra.base_spring_boot.dto.request.schedule.EmailTarget;
+import com.ra.base_spring_boot.dto.request.schedule.UpdateScheduleRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationDTO;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
@@ -15,7 +17,9 @@ import com.ra.base_spring_boot.repository.bus.BusRepo;
 import com.ra.base_spring_boot.repository.route.RouteRepo;
 import com.ra.base_spring_boot.repository.schedule.ScheduleRepo;
 import com.ra.base_spring_boot.repository.seat.SeatRepo;
+import com.ra.base_spring_boot.repository.ticket.TicketRepo;
 import com.ra.base_spring_boot.services.ScheduleService;
+import com.ra.base_spring_boot.services.impl.auth.EmailService;
 import com.ra.base_spring_boot.validate.ValidDisplayList;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +40,7 @@ import java.io.ByteArrayOutputStream;
 import java.time.*;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Set;
 
 
 @Service
@@ -49,6 +54,8 @@ public class ScheduleServiceImpl implements ScheduleService {
     private final SeatRepo seatRepo;
     private final BusCompanyStationRepo companyStationRepo;
     private final ValidDisplayList validDisplayList;
+    private final TicketRepo ticketRepo;
+    private final EmailService emailService;
 
     @Override
     @Transactional
@@ -237,6 +244,166 @@ public class ScheduleServiceImpl implements ScheduleService {
         return ApiResponse.success(result, "Schedule list");
     }
 
+    @Transactional
+    @Override
+    public ApiResponse<ScheduleResponseDTO> update(Integer id, UpdateScheduleRequest req) {
+        Schedule s = scheduleRepo.findById(id).orElseThrow(() -> new NoSuchElementException("Schedule not found"));
+
+        LocalDateTime now = LocalDateTime.now();
+        boolean inTrip   = !now.isBefore(s.getDepartureTime()) && now.isBefore(s.getArrivalTime());
+        boolean cutoff   = !now.isBefore(s.getDepartureTime().minusMinutes(LEAD_MINUTES));
+        boolean finished =  now.isAfter(s.getArrivalTime());
+
+        if (inTrip || cutoff || finished) {
+            throw new HttpBadRequest("Unable to update: in flight / within 30 minutes of departure / completed.");
+        }
+
+        // Có vé nào chưa?
+        boolean hasAnyTicket = ticketRepo.existsBySchedule_IdAndStatusIn(
+                id, Set.of(TicketStatus.PENDING, TicketStatus.PAID, TicketStatus.COMPLETED)
+        );
+
+        boolean criticalTimeChange = false;
+
+        //  Đổi route (chỉ khi chưa có vé)
+        if (req.getRouteId() != null && !req.getRouteId().equals(s.getRoute().getId())) {
+            if (hasAnyTicket) throw new HttpBadRequest("Không thể đổi tuyến (route) vì schedule đã có vé.");
+            Route newRoute = routeRepo.findById(req.getRouteId()).orElseThrow(() -> new NoSuchElementException("Route not found"));
+            // validate company phục vụ 2 bến như create
+            validArgs(newRoute, s.getBus());
+            s.setRoute(newRoute);
+
+            // nếu user không truyền arrivalTime mới, mình sync theo duration route để khỏi lệch
+            if (req.getDepartureTime() != null && req.getArrivalTime() == null) {
+                Integer dur = requirePositive(newRoute.getDuration(), "Route duration must be positive");
+                LocalDateTime newArr = req.getDepartureTime().plusMinutes(dur);
+                s.setArrivalTime(newArr);
+                criticalTimeChange = true;
+            }
+        }
+
+        // ==== Đổi bus (chỉ khi chưa có vé)
+        if (req.getBusId() != null && !req.getBusId().equals(s.getBus().getId())) {
+            if (hasAnyTicket) throw new HttpBadRequest("Không thể đổi xe (bus) vì schedule đã có vé.");
+            Bus newBus = busRepo.findById(req.getBusId()).orElseThrow(() -> new NoSuchElementException("Bus not found"));
+            validArgs(s.getRoute(), newBus);
+            s.setBus(newBus);
+
+            // cập nhật seats theo bus mới (vì chưa có vé)
+            long activeSeats = seatRepo.countByBus_IdAndStatusNot(newBus.getId(), SeatStatus.DISABLED);
+            int cap = Math.toIntExact(activeSeats);
+            s.setTotalSeats(cap);
+            s.setAvailableSeat(cap);
+        }
+
+        // Đổi thời gian
+        LocalDateTime newDep = s.getDepartureTime();
+        LocalDateTime newArr = s.getArrivalTime();
+
+        if (req.getDepartureTime() != null) {
+            newDep = req.getDepartureTime();
+            criticalTimeChange = true;
+        }
+        if (req.getArrivalTime() != null) {
+            newArr = req.getArrivalTime();
+            criticalTimeChange = true;
+        }
+
+        // Nếu chỉ đổi departure mà không truyền arrival → sync theo duration route để ổn định
+        if (req.getDepartureTime() != null && req.getArrivalTime() == null) {
+            Integer dur = requirePositive(s.getRoute().getDuration(), "Route duration must be positive");
+            newArr = newDep.plusMinutes(dur);
+        }
+
+        // Validate thời gian hợp lệ
+        if (!newArr.isAfter(newDep)) {
+            throw new HttpBadRequest("Arrival time must be after departure time");
+        }
+
+        // Check chồng chéo khi đổi giờ (OPEN đụng OPEN)
+        if (criticalTimeChange) {
+            boolean overlap = scheduleRepo.existsOverlapExcluding(
+                    s.getId(), s.getBus().getId(), newDep, newArr, List.of(ScheduleStatus.OPEN)
+            );
+            if (overlap) throw new HttpBadRequest("Thời gian mới bị chồng chéo với lịch trình khác của cùng xe.");
+        }
+
+        // Apply cuối
+        s.setDepartureTime(newDep);
+        s.setArrivalTime(newArr);
+
+        Schedule saved = scheduleRepo.save(s);
+
+        // Gửi mail nếu có vé PAID chưa khởi hành & có thay đổi critical về thời gian
+        if (criticalTimeChange) {
+            List<EmailTarget> recipients = ticketRepo.findPaidRecipientsForFutureDeparture(s.getId(), now);
+            for (EmailTarget r : recipients) {
+                try {
+                    emailService.sendMail(
+                            r.getEmail(),
+                            "[Notice] Your schedule has been updated",
+                            buildUpdateEmailContent(r.getFullName(), s, req.getReason())
+                    );
+                } catch (Exception ignore) {
+                    throw new RuntimeException("Cannot send email!");
+                }
+            }
+        }
+
+        return ApiResponse.success(mapToResp(saved), "Schedule updated successfully");
+    }
+
+
+    @Transactional
+    @Override
+    public ApiResponse<Void> delete(Integer id,String reason) {
+        Schedule s = scheduleRepo.findById(id).orElseThrow(() -> new NoSuchElementException("Schedule not found"));
+
+        LocalDateTime now = LocalDateTime.now();
+        boolean inTrip = !now.isBefore(s.getDepartureTime()) && now.isBefore(s.getArrivalTime());
+        boolean cutoff = !now.isBefore(s.getDepartureTime().minusMinutes(LEAD_MINUTES));
+
+        long paid = ticketRepo.countBySchedule_IdAndStatusIn(id, Set.of(TicketStatus.PAID));
+        long any  = ticketRepo.countBySchedule_IdAndStatusIn(
+                id, Set.of(TicketStatus.PENDING, TicketStatus.PAID, TicketStatus.COMPLETED)
+        );
+
+        // Không có vé nào -> hard delete
+        if (any == 0) {
+            scheduleRepo.delete(s);
+            return ApiResponse.success(null, "Schedule deleted (hard) successfully");
+        }
+
+        // Có vé
+        if (inTrip || (cutoff && paid > 0)) {
+            throw new HttpBadRequest("Cannot be deleted/cancel: in flight or ≤ 30 minutes before departure time with paid ticket.");
+        }
+
+        // CANCEL (soft)
+        s.setStatus(ScheduleStatus.CANCELLED);
+        scheduleRepo.save(s);
+
+        // Email cho khách đã thanh toán (chưa khởi hành)
+        if (paid > 0) {
+            List<EmailTarget> recipients = ticketRepo.findPaidRecipientsForFutureDeparture(s.getId(), now);
+            for (EmailTarget r : recipients) {
+                try {
+                    emailService.sendMail(
+                            r.getEmail(),
+                            "[Notice] Your trip has been cancelled.",
+                            buildCancelEmailContent(r.getFullName(), s, reason)
+                    );
+                } catch (Exception ignore) {  }
+                throw new RuntimeException("Cannot send email!");
+            }
+
+        }
+
+
+        return ApiResponse.success(null, "Schedule cancelled successfully");
+    }
+
+
     // helpers -----------------
 
     private void validArgs(Route route, Bus bus) {
@@ -300,5 +467,55 @@ public class ScheduleServiceImpl implements ScheduleService {
             if ("ROLE_ADMIN".equals(r) || "ADMIN".equals(r)) return true;
         }
         return false;
+    }
+
+    private int requirePositive(Integer v, String msg) {
+        if (v == null || v <= 0) throw new HttpBadRequest(msg);
+        return v;
+    }
+
+    private String buildUpdateEmailContent(String fullName, Schedule s, String reason) {
+        String routeName = s.getRoute().getDepartureStation().getName() + " → " + s.getRoute().getArrivalStation().getName();
+        return """
+            <p>Chào %s,</p>
+            <p>Lịch trình của bạn đã được cập nhật:</p>
+            <ul>
+              <li><b>Tuyến:</b> %s</li>
+              <li><b>Giờ khởi hành mới:</b> %s</li>
+              <li><b>Giờ đến dự kiến mới:</b> %s</li>
+              <li><b>Xe:</b> %s (%s)</li>
+            </ul>
+            %s
+            <p>Nếu thay đổi gây bất tiện, vui lòng liên hệ CSKH để được hỗ trợ đổi chuyến/hủy vé theo chính sách.</p>
+            <p>Trân trọng.</p>
+            """.formatted(
+                fullName,
+                routeName,
+                s.getDepartureTime(),
+                s.getArrivalTime(),
+                s.getBus().getName(), s.getBus().getLicensePlate(),
+                (reason != null && !reason.isBlank()) ? "<p><b>Lý do:</b> " + reason + "</p>" : ""
+        );
+    }
+    private String buildCancelEmailContent(String fullName, Schedule s, String reason) {
+        String routeName = s.getRoute().getDepartureStation().getName() + " → " + s.getRoute().getArrivalStation().getName();
+        return """
+            <p>Chào %s,</p>
+            <p>Rất tiếc, chuyến của bạn đã bị <b>hủy</b>:</p>
+            <ul>
+              <li><b>Tuyến:</b> %s</li>
+              <li><b>Giờ khởi hành:</b> %s</li>
+              <li><b>Xe:</b> %s (%s)</li>
+            </ul>
+            %s
+            <p>Chúng tôi sẽ hỗ trợ hoàn tiền theo chính sách hiện hành. Vui lòng kiểm tra email thông báo tiếp theo.</p>
+            <p>Xin lỗi vì sự bất tiện này.</p>
+            """.formatted(
+                fullName,
+                routeName,
+                s.getDepartureTime(),
+                s.getBus().getName(), s.getBus().getLicensePlate(),
+                (reason != null && !reason.isBlank()) ? "<p><b>Lý do:</b> " + reason + "</p>" : ""
+        );
     }
 }

@@ -76,4 +76,19 @@ public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
     Page<Schedule> findByStatusesAndKeyword(@Param("statuses") List<ScheduleStatus> statuses,
                                             @Param("kw") String kw,
                                             Pageable pageable);
+
+    @Query("""
+      select (count(s) > 0) from Schedule s
+      where s.bus.id = :busId
+        and s.id <> :scheduleId
+        and s.status in :activeStatuses
+        and (:departure < s.arrivalTime and :arrival > s.departureTime)
+    """)
+    boolean existsOverlapExcluding(Integer scheduleId,
+                                   Integer busId,
+                                   LocalDateTime departure,
+                                   LocalDateTime arrival,
+                                   Collection<ScheduleStatus> activeStatuses);
+
+
 }

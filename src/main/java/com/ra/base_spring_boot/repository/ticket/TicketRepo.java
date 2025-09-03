@@ -1,5 +1,6 @@
 package com.ra.base_spring_boot.repository.ticket;
 
+import com.ra.base_spring_boot.dto.request.schedule.EmailTarget;
 import com.ra.base_spring_boot.model.entity.Ticket;
 import com.ra.base_spring_boot.model.enums.TicketStatus;
 import org.springframework.data.domain.Page;
@@ -61,4 +62,27 @@ public interface TicketRepo extends JpaRepository<Ticket, Integer> {
                                                    @Param("statuses") Collection<TicketStatus> statuses,
                                                    @Param("start") LocalDateTime start,
                                                    @Param("end") LocalDateTime end);
+
+
+    boolean existsBySchedule_IdAndStatusIn(Integer scheduleId, Collection<TicketStatus> statuses);
+
+    long countBySchedule_IdAndStatusIn(Integer scheduleId, Collection<TicketStatus> statuses);
+
+    @Query("""
+        select (count(t) > 0) from Ticket t
+        where t.schedule.id = :scheduleId
+          and t.status = com.ra.base_spring_boot.model.enums.TicketStatus.PAID
+          and t.schedule.departureTime <= :now
+          and t.schedule.arrivalTime  >  :now
+    """)
+    boolean existsOngoingOnSchedule(Integer scheduleId, LocalDateTime now);
+
+    @Query("""
+        select distinct new com.ra.base_spring_boot.dto.request.schedule.EmailTarget(t.account.email, t.account.lastName)
+        from Ticket t
+        where t.schedule.id = :scheduleId
+          and t.status = com.ra.base_spring_boot.model.enums.TicketStatus.PAID
+          and t.schedule.departureTime > :now
+    """)
+    List<EmailTarget> findPaidRecipientsForFutureDeparture(Integer scheduleId, LocalDateTime now);
 }
