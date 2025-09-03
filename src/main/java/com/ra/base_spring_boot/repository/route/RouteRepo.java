@@ -44,4 +44,8 @@ public interface RouteRepo extends JpaRepository<Route, Integer> {
 
 
     boolean existsByDepartureStationIdAndArrivalStationId(Integer departureId, Integer arrivalId);
+
+    boolean existsByDepartureStation_IdAndArrivalStation_IdAndIdNot(
+            Integer departureId, Integer arrivalId, Integer excludeId);
+
 }

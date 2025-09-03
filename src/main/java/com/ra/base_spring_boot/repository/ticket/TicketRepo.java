@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.repository.ticket;
 
 import com.ra.base_spring_boot.model.entity.Ticket;
+import com.ra.base_spring_boot.model.enums.TicketStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -23,5 +24,41 @@ public interface TicketRepo extends JpaRepository<Ticket, Integer> {
 """)
     List<Ticket> findByAccountAndScheduleForCancel(Integer accountId, Integer scheduleId);
 
+    // vé thuộc user, thuộc bus, và đã hoàn thành chuyến
+    @Query("""
+        select count(t) > 0
+        from Ticket t
+        where t.id = :ticketId
+          and t.account.id = :accountId
+          and t.schedule.bus.id = :busId
+          and t.status = :status
+        """)
+    boolean existsCompletedRideOfUserOnBus(
+            @Param("ticketId") Integer ticketId,
+            @Param("accountId") Integer accountId,
+            @Param("busId") Integer busId,
+            @Param("status") TicketStatus status
+    );
 
+    @Query("""
+        select (count(t) > 0) from Ticket t
+        where t.status in :statuses
+          and t.schedule.route.id = :routeId
+          and t.schedule.departureTime <= :now
+          and t.schedule.arrivalTime  >  :now
+    """)
+    boolean existsOngoingOnRoute(@Param("routeId") Integer routeId,
+                                 @Param("statuses") Collection<TicketStatus> statuses,
+                                 @Param("now") LocalDateTime now);
+
+    @Query("""
+        select (count(t) > 0) from Ticket t
+        where t.status in :statuses
+          and t.schedule.route.id = :routeId
+          and t.schedule.departureTime between :start and :end
+    """)
+    boolean existsValidTicketsDepartingSoonOnRoute(@Param("routeId") Integer routeId,
+                                                   @Param("statuses") Collection<TicketStatus> statuses,
+                                                   @Param("start") LocalDateTime start,
+                                                   @Param("end") LocalDateTime end);
 }

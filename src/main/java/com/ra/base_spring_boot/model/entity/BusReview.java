@@ -13,11 +13,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(
-        name = "bus_review",
-        uniqueConstraints = @UniqueConstraint(
-                name = "uk_review_account_bus",
-                columnNames = {"account_id", "bus_id"}
-        )
+        name = "bus_review"
 )
 @Getter
 @Setter
@@ -29,10 +25,14 @@ public class BusReview extends BaseObject {
             foreignKey = @ForeignKey(name = "fk_review_account"))
     private Account account;
 
-    @ManyToOne( optional = false)
+    @ManyToOne(optional = false)
     @JoinColumn(name = "bus_id", nullable = false,
             foreignKey = @ForeignKey(name = "fk_review_bus"))
     private Bus bus;
+
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "ticket_id", nullable = false, foreignKey = @ForeignKey(name = "fk_review_ticket"))
+    private Ticket ticket;
 
     @Column(name = "rating", nullable = false)
     private Integer rating;    // 1–5 (validate ở DTO/service)

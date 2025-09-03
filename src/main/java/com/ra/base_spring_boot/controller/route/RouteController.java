@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.controller.route;
 
 import com.ra.base_spring_boot.dto.request.route.CreateRouteRequest;
+import com.ra.base_spring_boot.dto.request.route.UpdateRouteRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.route.RouteResponseDTO;
@@ -55,4 +56,14 @@ public class RouteController {
         ApiResponse<RouteResponseDTO> res = routeService.createRoute(req);
         return ResponseEntity.status(HttpStatus.CREATED).body(res);
     }
+
+    @Operation(summary = "Update route (admin)")
+    @PutMapping("/update/{id}")
+    public ApiResponse<RouteResponseDTO> updateRoute(
+            @PathVariable Integer id,
+            @Valid @RequestBody UpdateRouteRequest req
+    ) {
+        return routeService.updateRoute(id, req);
+    }
+
 }

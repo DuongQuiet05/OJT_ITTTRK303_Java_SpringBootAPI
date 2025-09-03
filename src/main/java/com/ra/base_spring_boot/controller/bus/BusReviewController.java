@@ -1,7 +1,9 @@
 package com.ra.base_spring_boot.controller.bus;
 
+import com.ra.base_spring_boot.dto.request.review.CreateBusReviewRequest;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.dto.response.review.BusReviewResponseDTO;
 import com.ra.base_spring_boot.dto.response.reviewResponse.ReviewResponse;
 import com.ra.base_spring_boot.model.enums.BusReviewStatus;
 import com.ra.base_spring_boot.services.BusReviewService;
@@ -12,27 +14,41 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/bus-reviews")
+@RequestMapping("/api/buses/reviews")
 @RequiredArgsConstructor
-@Tag(name = "Bus Reviews")
+@Tag(name = "Bus review")
 public class BusReviewController {
 
     private final BusReviewService busReviewService;
 
-    @Operation(summary = "Hiển thị đánh giá theo xe (public). Admin/Staff có thể lọc theo status")
+    @Operation(summary = "List bus reviews")
     @GetMapping("/list/{busId}")
-    public ApiResponse<PaginationResponse<ReviewResponse>> getReviewsByBus(
+    public ApiResponse<PaginationResponse<BusReviewResponseDTO>> list(
             @PathVariable Integer busId,
-            @RequestParam(defaultValue = "1")int page,
-            @RequestParam(defaultValue = "10")int size,
-            @RequestParam(required = false) Integer companyId,
-            @RequestParam(required = false) String keyword,
-            @RequestParam(defaultValue = "rating") String sortBy,
-            @RequestParam(defaultValue = "DESC") String direction,
-            @RequestParam(required = false) BusReviewStatus status
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "desc") String sort,
+            @RequestParam(required = false) Integer rating
     ) {
-        return busReviewService.getReviewsByBus(
-                busId, page, size, companyId, keyword, sortBy, direction, status
-        );
+        return busReviewService.listReviews(busId, page, size, sort, rating);
+    }
+
+    @Operation(summary = "Create a bus review")
+    @PostMapping("/create/{busId}")
+    public ApiResponse<BusReviewResponseDTO> create(
+            @PathVariable Integer busId,
+            @RequestBody CreateBusReviewRequest req
+    ) {
+        return busReviewService.createReview(busId, req);
+    }
+
+
+    @Operation(summary = "Delete my review")
+    @DeleteMapping("/delete/{busId}/{reviewId}")
+    public ApiResponse<Void> delete(
+            @PathVariable Integer busId,
+            @PathVariable Integer reviewId
+    ) {
+        return busReviewService.deleteReview(busId, reviewId);
     }
 }

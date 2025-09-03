@@ -71,7 +71,10 @@ public class SecurityConfig {
                                 "/api/payment-providers",
 
                                 // bus-reviews
-                                "/api/bus-reviews/list/**",
+                                "/api/buses/reviews/list/**",
+
+                                //home
+                                "/api/home/**",
 
 
                                 // swagger
@@ -107,6 +110,7 @@ public class SecurityConfig {
 
                                 //route
                                 "api/routes/create",
+                                "api/routes/update/**",
 
                                 //seat
                                 "/api/seats/create/**",
