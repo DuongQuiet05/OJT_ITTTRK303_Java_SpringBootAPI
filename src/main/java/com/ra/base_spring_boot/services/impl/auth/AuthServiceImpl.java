@@ -20,11 +20,13 @@ import com.ra.base_spring_boot.security.jwt.JwtTokenProvider;
 import com.ra.base_spring_boot.security.principle.AccountPrincipal;
 import com.ra.base_spring_boot.services.auth.AccountActivationService;
 import com.ra.base_spring_boot.services.auth.AuthService;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.*;
@@ -132,15 +134,44 @@ public class AuthServiceImpl implements AuthService {
 
 
     @Override
+    @Transactional
     public ApiResponse<Object> sendResetPasswordToken(String email) {
         Account account = accountRepo.findByEmail(email)
                 .orElseThrow(() -> new NoSuchElementException("No account found with email: " + email));
 
-        String token = UUID.randomUUID().toString();
-        ResetPasswordToken resetToken = new ResetPasswordToken(token, account, LocalDateTime.now().plusMinutes(15));
-        resetPasswordTokenRepo.save(resetToken);
-        String appBaseUrl = "http://localhost:8080";
+        final int TOKEN_EXP_MIN = 15;  // token sống 15'
+        final int THROTTLE_MIN = 20;   // 20' mới cho gửi lại
 
+        LocalDateTime now = LocalDateTime.now();
+
+        // khóa hàng nếu có token hiện có để chống spam song song
+        Optional<ResetPasswordToken> optExisting = resetPasswordTokenRepo.findAndLockByAccountId(account.getId());
+
+        if (optExisting.isPresent()) {
+            ResetPasswordToken existing = optExisting.get();
+
+            // lần gửi gần nhất = expiryDate - TOKEN_EXP_MIN
+            LocalDateTime lastSentAt = existing.getExpiryDate().minusMinutes(TOKEN_EXP_MIN);
+            LocalDateTime allowAfter = lastSentAt.plusMinutes(THROTTLE_MIN);
+
+            if (now.isBefore(allowAfter)) {
+                long secondsLeft = Duration.between(now, allowAfter).getSeconds();
+                long minLeft = secondsLeft / 60;
+                long secLeft = secondsLeft % 60;
+                throw new HttpBadRequest(
+                        String.format("You have just requested recently. Try again in %d minutes %d seconds.", minLeft, secLeft)
+                );
+            }
+
+            // qua cửa 20': XÓA token cũ rồi tạo mới
+            resetPasswordTokenRepo.deleteByAccount_Id(account.getId());
+        }
+
+        String token = UUID.randomUUID().toString();
+        ResetPasswordToken resetToken = new ResetPasswordToken(token, account, now.plusMinutes(TOKEN_EXP_MIN));
+        resetPasswordTokenRepo.save(resetToken);
+
+        String appBaseUrl = "http://localhost:8080";
         String resetLink = appBaseUrl + "/reset-password?token=" + token;
         String content = "Click the following link to reset your password: " + resetLink;
 
@@ -149,8 +180,15 @@ public class AuthServiceImpl implements AuthService {
         return ApiResponse.success(null, "Password reset email has been sent!");
     }
 
+
     @Override
     public ApiResponse<Object> resetPassword(String token, String newPassword) {
+        String PASSWORD_REGEX = "^(?=.*[A-Za-z])(?=.*\\d)[A-Za-z\\d]{8,}$";
+
+        if (newPassword == null || !newPassword.matches(PASSWORD_REGEX)) {
+            throw new HttpBadRequest("Mật khẩu phải tối thiểu 8 ký tự, gồm cả chữ và số.");
+        }
+
         ResetPasswordToken resetToken = resetPasswordTokenRepo.findByToken(token)
                 .orElseThrow(() -> new HttpBadRequest("Invalid token!"));
 
@@ -158,7 +196,13 @@ public class AuthServiceImpl implements AuthService {
             throw new HttpBadRequest("Token has expired!");
         }
 
+
         Account account = resetToken.getAccount();
+
+        if (passwordEncoder.matches(newPassword, account.getPassword())) {
+            throw new HttpBadRequest("The new password cannot be the same as the old password.");
+        }
+
         account.setPassword(passwordEncoder.encode(newPassword));
         accountRepo.save(account);
 

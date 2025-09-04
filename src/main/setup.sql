@@ -8,44 +8,11 @@ VALUES (1, 'ROLE_ADMIN'),
 
 -- password: abc12345
 INSERT INTO account (id, created_at, email, first_name, last_name, password, phone, status, updated_at)
-VALUES (1, NOW(), 'admin@example.com', 'System', 'Admin',
-        '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy', '0900000001', 'ACTIVE', NOW()),
-       (2, NOW(), 'user1@example.com', 'User', 'One', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000002', 'ACTIVE', NOW()),
-       (3, NOW(), 'user2@example.com', 'User', 'Two', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000003', 'ACTIVE', NOW()),
-       (4, NOW(), 'user3@example.com', 'User', 'Three', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000004', 'ACTIVE', NOW()),
-       (5, NOW(), 'user4@example.com', 'User', 'Four', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000005', 'ACTIVE', NOW()),
-       (6, NOW(), 'user5@example.com', 'User', 'Five', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000006', 'ACTIVE', NOW()),
-       (7, NOW(), 'user6@example.com', 'User', 'Six', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000007', 'ACTIVE', NOW()),
-       (8, NOW(), 'user7@example.com', 'User', 'Seven', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000008', 'ACTIVE', NOW()),
-       (9, NOW(), 'user8@example.com', 'User', 'Eight', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000009', 'ACTIVE', NOW()),
-       (10, NOW(), 'user9@example.com', 'User', 'Nine', '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy',
-        '0900000010', 'ACTIVE', NOW());
-
+VALUES (1, NOW(), 'lekhanhduongpt@gmail.com', 'System', 'Admin',
+        '$2a$12$1H26iDgH7psbEjFj6TBlWOyoaLwDMZkMovFEgHj79JixsTz1ZRQjy', '0900000001', 'ACTIVE', NOW());
 
 INSERT INTO account_role (account_id, role_id)
 VALUES (1, 1);
-
-INSERT INTO account_role (account_id, role_id)
-VALUES (2, 3),
-       (3, 3),
-       (4, 3),
-       (5, 3),
-       (6, 3),
-       (7, 3),
-       (8, 3),
-       (9, 3),
-       (10, 3);
-
-INSERT INTO account_role (account_id, role_id)
-VALUES (2, 2);
 
 
 INSERT INTO banner (id, banner_url, created_at, position, status, updated_at)

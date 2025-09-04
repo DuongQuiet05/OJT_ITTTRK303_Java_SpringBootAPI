@@ -24,7 +24,7 @@ public class ResetPasswordToken extends BaseObject {
 
     @OneToOne
     @JoinColumn(name = "account_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_reset_token_account"))
+            foreignKey = @ForeignKey(name = "fk_reset_token_account"), unique = true)
     private Account account;
 
     @Column(nullable = false)
