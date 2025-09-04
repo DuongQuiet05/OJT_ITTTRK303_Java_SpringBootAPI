@@ -90,5 +90,20 @@ public interface ScheduleRepo extends JpaRepository<Schedule,Integer> {
                                    LocalDateTime arrival,
                                    Collection<ScheduleStatus> activeStatuses);
 
+    @Query("""
+   select s from Schedule s
+   join s.route r
+   where r.departureStation.id = :fromStationId
+     and r.arrivalStation.id = :toStationId
+     and s.status = 'OPEN'
+     and s.departureTime >= :from
+     and s.departureTime < :to
+""")
+    Page<Schedule> searchOpenByStationsAndDate(@Param("fromStationId") Integer fromStationId,
+                                               @Param("toStationId") Integer toStationId,
+                                               @Param("from") LocalDateTime from,
+                                               @Param("to") LocalDateTime to,
+                                               Pageable pageable);
+
 
 }

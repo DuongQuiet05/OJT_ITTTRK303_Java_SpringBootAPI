@@ -404,6 +404,56 @@ public class ScheduleServiceImpl implements ScheduleService {
     }
 
 
+    @Override
+    public ApiResponse<PaginationResponse<ScheduleResponseDTO>> searchSchedules(
+            Integer fromStationId, Integer toStationId, LocalDate date,
+            int page, int size, String sort
+    ) {
+        if (fromStationId == null || toStationId == null || date == null) {
+            throw new HttpBadRequest("fromStationId, toStationId and date are required");
+        }
+        if (fromStationId.equals(toStationId)) {
+            throw new HttpBadRequest("Pick-up and destination points cannot be the same");
+        }
+
+        validDisplayList.validPage(page, size, (int) scheduleRepo.count());
+        String sortDir = (sort == null || sort.isBlank()) ? "asc" : sort.trim().toLowerCase();
+        validDisplayList.validSort(sortDir);
+
+        Sort sortSpec = sortDir.equals("desc")
+                ? Sort.by("departureTime").descending()
+                : Sort.by("departureTime").ascending();
+
+        Pageable pageable = PageRequest.of(page, size, sortSpec);
+
+        LocalDateTime from = date.atStartOfDay();
+        LocalDateTime to = date.plusDays(1).atStartOfDay();
+
+        Page<Schedule> schedulesPage = scheduleRepo.searchOpenByStationsAndDate(
+                fromStationId, toStationId, from, to, pageable
+        );
+
+        List<ScheduleResponseDTO> items = schedulesPage.getContent()
+                .stream()
+                .map(this::mapToResp)
+                .toList();
+
+        PaginationDTO pagination = PaginationDTO.builder()
+                .currentPage(page)
+                .pageSize(size)
+                .totalPages(schedulesPage.getTotalPages() == 0 ? 1 : schedulesPage.getTotalPages())
+                .totalItems(schedulesPage.getTotalElements())
+                .build();
+
+        PaginationResponse<ScheduleResponseDTO> result = PaginationResponse.<ScheduleResponseDTO>builder()
+                .items(items)
+                .pagination(pagination)
+                .build();
+
+        return ApiResponse.success(result, "Search schedules ");
+    }
+
+
     // helpers -----------------
 
     private void validArgs(Route route, Bus bus) {

@@ -1,11 +1,17 @@
 package com.ra.base_spring_boot.controller.homeController;
 
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
+import com.ra.base_spring_boot.dto.response.schedule.ScheduleResponseDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularRouteDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularStationDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.TicketSearchDTO;
 import com.ra.base_spring_boot.model.entity.TicketSnapshot;
+import com.ra.base_spring_boot.services.ScheduleService;
 import com.ra.base_spring_boot.services.TicketSnapshotService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,6 +28,7 @@ import java.util.List;
 public class HomeController {
 
     private final TicketSnapshotService ticketSnapshotService;
+    private final ScheduleService scheduleService;
 
     @GetMapping("/popular-routes")
     public ApiResponse<List<PopularRouteDTO>> getTop5PopularRoutes() {
@@ -38,13 +45,20 @@ public class HomeController {
         return ticketSnapshotService.findTop5Companies();
     }
 
-    @GetMapping("/tickets/search")
-    public ApiResponse<List<TicketSearchDTO>> searchTickets(
-            @RequestParam(required = false) Integer departureId,
-            @RequestParam(required = false) Integer arrivalId,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate departureDate
+    @GetMapping("/search")
+    public ApiResponse<PaginationResponse<ScheduleResponseDTO>> search(
+            @RequestParam(required = true) Integer fromStationId,
+            @RequestParam(required = true) Integer toStationId,
+            @Parameter(description = "Departure date (yyyy-MM-dd)", example = "2025-09-10",
+                    schema = @Schema(type = "string", format = "date"))
+            @RequestParam(required = true)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "asc") String sort
     ) {
-        return ticketSnapshotService.searchTickets(departureId, arrivalId, departureDate);
+        return scheduleService.searchSchedules(fromStationId, toStationId, date, page, size, sort);
     }
+
 
 }

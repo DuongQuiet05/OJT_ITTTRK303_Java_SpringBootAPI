@@ -79,50 +79,7 @@ public class TicketSnapshotServiceImpl implements TicketSnapshotService {
 
         return ApiResponse.success(items, "List of the 5 most popular bus companies.");
     }
-    @Override
-    public ApiResponse<List<TicketSearchDTO>> searchTickets(Integer departureId, Integer arrivalId, LocalDate departureDate) {
-        // Validate tham số
-//        if (departureId == null || arrivalId == null) {
-//            throw new HttpNotFound("Ga đi và ga đến không được để trống");
-//        }
-//        if (departureId.equals(arrivalId)) {
-//            throw new HttpNotFound("Ga đi và ga đến không được trùng nhau");
-//        }
-//        if (departureDate == null) {
-//            throw new HttpNotFound("Ngày khởi hành không được để trống");
-//        }
-//        if (departureDate.isBefore(LocalDate.now())) {
-//            throw new HttpNotFound("Ngày khởi hành không được nhỏ hơn ngày hiện tại");
-//        }
 
-        // Check ga có tồn tại không
-        if (!stationRepo.existsById(departureId)) {
-            throw new HttpNotFound("The station does not exist.");
-        }
-        if (!stationRepo.existsById(arrivalId)) {
-            throw new HttpNotFound("The station does not exist");
-        }
-
-        // Query DB
-        List<TicketSnapshot> tickets = ticketSnapshotRepo.searchTickets(departureId, arrivalId, departureDate);
-
-        if (tickets.isEmpty()) {
-            throw new HttpNotFound("No tickets matching the search criteria were found.");
-        }
-
-        // Map về DTO
-        List<TicketSearchDTO> dtos = tickets.stream().map(ts -> TicketSearchDTO.builder()
-                .ticketId(ts.getTicket().getId())
-                .departureStation(ts.getTicket().getSchedule().getRoute().getDepartureStation().getName())
-                .arrivalStation(ts.getTicket().getSchedule().getRoute().getArrivalStation().getName())
-                .departureTime(ts.getTicket().getDepartureTime())
-                .arrivalTime(ts.getTicket().getArrivalTime())
-                .price(ts.getTicket().getPrice())
-                .build()
-        ).toList();
-
-        return ApiResponse.success(dtos, "Ticket list based on the search.");
-    }
 
 
 }

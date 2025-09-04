@@ -20,4 +20,9 @@ public interface ScheduleService {
 
     ApiResponse<ScheduleResponseDTO> update(Integer id, UpdateScheduleRequest req);
     ApiResponse<Void> delete(Integer id,  String reason);
+
+    ApiResponse<PaginationResponse<ScheduleResponseDTO>> searchSchedules(
+            Integer fromStationId, Integer toStationId, LocalDate date,
+            int page, int size, String sort
+    );
 }

@@ -13,17 +13,6 @@ import java.util.List;
 
 
 public interface TicketSnapshotRepo extends JpaRepository<TicketSnapshot, Integer> {
-//    @Query(value = """
-//    SELECT
-//        ts.route_id_snapshot,
-//        COUNT(ts.id) AS total_tickets
-//    FROM ticket_snapshot ts
-//    GROUP BY ts.route_id_snapshot
-//    ORDER BY total_tickets DESC, ts.route_id_snapshot ASC
-//    LIMIT 5
-//    """, nativeQuery = true)
-//    List<Object[]> findTop5PopularRoutesRaw();
-
 
         @Query(value = """
         SELECT 
@@ -59,21 +48,6 @@ public interface TicketSnapshotRepo extends JpaRepository<TicketSnapshot, Intege
         LIMIT 5
         """, nativeQuery = true)
         List<Object[]> findTop5CompaniesRaw();
-        @Query(value = "SELECT ts.* " +
-                "FROM ticket_snapshot ts " +
-                "JOIN station ds ON ts.departure_station_id_snapshot = ds.id " +
-                "JOIN station asn ON ts.arrival_station_id_snapshot = asn.id " +
-                "JOIN ticket t ON ts.ticket_id = t.id " +
-                "WHERE (:departureId IS NULL OR ds.id = :departureId) " +
-                "  AND (:arrivalId IS NULL OR asn.id = :arrivalId) " +
-                "  AND (:departureDate IS NULL OR DATE(t.departure_time) = :departureDate)",
-                nativeQuery = true)
-        List<TicketSnapshot> searchTickets(
-                @Param("departureId") Integer departureId,
-                @Param("arrivalId") Integer arrivalId,
-                @Param("departureDate") LocalDate departureDate
-        );
-
 
 }
 

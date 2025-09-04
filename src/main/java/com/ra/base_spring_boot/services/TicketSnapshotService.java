@@ -12,6 +12,5 @@ import java.util.List;
 public interface TicketSnapshotService {
     ApiResponse<List<PopularRouteDTO>> findTop5PopularRoutes();
     ApiResponse<List<PopularStationDTO>> findTop5DepartureStations();
-    ApiResponse<List<PopularRouteDTO>> findTop5Companies();
-    ApiResponse<List<TicketSearchDTO>>searchTickets(Integer departureId, Integer arrivalId, LocalDate departureDate);
+    ApiResponse<List<PopularRouteDTO>> findTop5Companies();;
 }
