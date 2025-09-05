@@ -81,8 +81,10 @@ public class TicketServiceImpl implements TicketService {
                 throw new HttpBadRequest("Seat " + seatId + " already sold");
             }
 
+            
             // ghế đang được giữ bởi người khác (hold còn sống) không?
             if (ticketHoldRepo.existsAliveHold(schedule.getId(), seatId,now)) {
+
                 throw new HttpBadRequest("Seat " + seatId + " is being held");
             }
 

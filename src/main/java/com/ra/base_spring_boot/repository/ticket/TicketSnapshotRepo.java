@@ -17,9 +17,13 @@ public interface TicketSnapshotRepo extends JpaRepository<TicketSnapshot, Intege
         @Query(value = """
         SELECT 
             ts.route_id_snapshot,
+            ds.name AS departure_station_name,
+            asn.name AS arrival_station_name,
             COUNT(ts.id) AS total_tickets
         FROM ticket_snapshot ts
-        GROUP BY ts.route_id_snapshot
+        JOIN station ds ON ts.departure_station_id_snapshot = ds.id
+        JOIN station asn ON ts.arrival_station_id_snapshot = asn.id
+        GROUP BY ts.route_id_snapshot, ds.name, asn.name
         ORDER BY total_tickets DESC, ts.route_id_snapshot ASC
         LIMIT 5
         """, nativeQuery = true)
@@ -41,9 +45,11 @@ public interface TicketSnapshotRepo extends JpaRepository<TicketSnapshot, Intege
         @Query(value = """
         SELECT 
             ts.company_id_snapshot,
+            c.company_name AS company_name,
             COUNT(ts.id) AS total_tickets
         FROM ticket_snapshot ts
-        GROUP BY ts.company_id_snapshot
+        JOIN bus_company c ON ts.company_id_snapshot = c.id
+        GROUP BY ts.company_id_snapshot, c.company_name
         ORDER BY total_tickets DESC, ts.company_id_snapshot ASC
         LIMIT 5
         """, nativeQuery = true)

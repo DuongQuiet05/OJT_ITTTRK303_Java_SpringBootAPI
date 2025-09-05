@@ -11,7 +11,8 @@ public class PopularRouteDTO {
 
     // ID tuyến đường hoặc nhà xe
     private Long routeId;
-
     // Tổng số vé
     private Long ticketCount;
+    private String departureStationName;
+    private String arrivalStationName;
 }

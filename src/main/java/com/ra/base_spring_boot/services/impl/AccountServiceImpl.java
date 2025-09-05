@@ -142,9 +142,9 @@ public class AccountServiceImpl implements AccountService {
             throw new HttpBadRequest("Cannot change the status of ADMIN.");
         }
 
-        if(acc.getStatus() == AccountStatus.ACTIVE && request == AccountStatus.ACTIVE) throw new HttpBadRequest("This account is not locked");
+        if(acc.getStatus() == AccountStatus.ACTIVE ) throw new HttpBadRequest("This account is not locked");
 
-        if(acc.getStatus() == AccountStatus.BLOCKED && request == AccountStatus.BLOCKED) throw new HttpBadRequest("This account is locked");
+        if(acc.getStatus() == AccountStatus.BLOCKED ) throw new HttpBadRequest("This account is locked");
 
         acc.setStatus(request);
         accountRepo.save(acc);

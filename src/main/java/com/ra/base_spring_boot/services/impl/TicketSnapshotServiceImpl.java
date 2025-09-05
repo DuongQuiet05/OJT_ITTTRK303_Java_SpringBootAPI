@@ -1,6 +1,7 @@
 package com.ra.base_spring_boot.services.impl;
 
 import com.ra.base_spring_boot.dto.response.ApiResponse;
+import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularCompanyDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularRouteDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularStationDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.TicketSearchDTO;
@@ -35,7 +36,9 @@ public class TicketSnapshotServiceImpl implements TicketSnapshotService {
         List<PopularRouteDTO> items = results.stream()
                 .map(row -> PopularRouteDTO.builder()
                         .routeId(((Number) row[0]).longValue())
-                        .ticketCount(((Number) row[1]).longValue())
+                        .departureStationName((String) row[1])
+                        .arrivalStationName((String) row[2])
+                        .ticketCount(((Number) row[3]).longValue())
                         .build())
                 .collect(Collectors.toList());
 
@@ -63,23 +66,23 @@ public class TicketSnapshotServiceImpl implements TicketSnapshotService {
 
 
     @Override
-    public ApiResponse<List<PopularRouteDTO>> findTop5Companies() {
+    public ApiResponse<List<PopularCompanyDTO>> findTop5Companies() {
         List<Object[]> results = ticketSnapshotRepo.findTop5CompaniesRaw();
 
         if (results.isEmpty()) {
             throw new HttpNotFound("No popular bus stations found.");
         }
 
-        List<PopularRouteDTO> items = results.stream()
-                .map(row -> PopularRouteDTO.builder()
-                        .routeId(((Number) row[0]).longValue())
-                        .ticketCount(((Number) row[1]).longValue())
+        List<PopularCompanyDTO> items = results.stream()
+                .map(row -> PopularCompanyDTO.builder()
+                        .companyId(((Number) row[0]).longValue())
+                        .companyName((String) row[1])
+                        .ticketCount(((Number) row[2]).longValue())
                         .build())
                 .collect(Collectors.toList());
 
         return ApiResponse.success(items, "List of the 5 most popular bus companies.");
     }
-
 
 
 }

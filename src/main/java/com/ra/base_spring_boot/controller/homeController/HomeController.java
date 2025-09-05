@@ -3,6 +3,7 @@ package com.ra.base_spring_boot.controller.homeController;
 import com.ra.base_spring_boot.dto.response.ApiResponse;
 import com.ra.base_spring_boot.dto.response.page.PaginationResponse;
 import com.ra.base_spring_boot.dto.response.schedule.ScheduleResponseDTO;
+import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularCompanyDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularRouteDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.PopularStationDTO;
 import com.ra.base_spring_boot.dto.response.ticketSnapshot.TicketSearchDTO;
@@ -41,7 +42,7 @@ public class HomeController {
     }
 
     @GetMapping("/popular-companies")
-    public ApiResponse<List<PopularRouteDTO>> getTop5PopularCompanies() {
+    public ApiResponse<List<PopularCompanyDTO>> getTop5PopularCompanies() {
         return ticketSnapshotService.findTop5Companies();
     }
 
