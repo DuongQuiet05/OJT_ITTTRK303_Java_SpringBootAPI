@@ -28,6 +28,10 @@ import java.util.Set;
 public class Ticket extends BaseObject {
 
 
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "account_id", nullable = false,
+            foreignKey = @ForeignKey(name = "fk_ticket_account"))
+    private Account account;
 
     @Column(name = "departure_time", nullable = false)
     private LocalDateTime departureTime;
@@ -67,12 +71,6 @@ public class Ticket extends BaseObject {
     @JoinColumn(name = "seat_id", nullable = false,
             foreignKey = @ForeignKey(name = "fk_ticket_seat"))
     private Seat seat;
-
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "account_id", nullable = false,
-            foreignKey = @ForeignKey(name = "fk_ticket_account"))
-    private Account account;
-
     @OneToOne(mappedBy = "ticket", cascade = CascadeType.ALL, orphanRemoval = true)
     private TicketCancellation cancellation;
 
