@@ -47,6 +47,7 @@ public class AuthServiceImpl implements AuthService {
     private final AccountActivationService accountActivationService;
 
     @Override
+    @Transactional
     public ApiResponse<AccountResponseDTO> register(RegisterRequest request) {
         if (accountRepo.existsByEmail(request.getEmail())) {
             throw new HttpBadRequest("Email already exists");
